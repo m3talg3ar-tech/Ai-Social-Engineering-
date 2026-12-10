@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design Notes · Social Engineering in the AI Era</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand">Social Engineering <span>in the AI Era</span></div>
+    <nav class="topnav" aria-label="Lesson files">
+      <a href="index.html">Overview</a>
+      <a href="elearning.html">e-Learning</a>
+      <a href="facilitator-guide.html">Facilitator Guide</a>
+      <a href="story-arc-worksheet.html">Story Arc Worksheet</a>
+      <a href="design-notes.html" aria-current="page">Design Notes</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">For reviewers</p>
+    <h1>Design notes: how and why this unit was built</h1>
+    <p class="lede">A one-page walkthrough of the decisions behind the e-learning, the facilitator guide and the worksheet, and how each piece fits the existing CyberBOT curriculum.</p>
+  </div>
+</section>
+
+<main class="wrap" id="content">
+
+  <div class="section">
+    <h2>The brief, as I read it</h2>
+    <div class="grid g3">
+      <div class="card top-accent"><h3>Topic</h3><p>Social engineering in the AI/LLM era: AI-written phishing, voice cloning, deepfake video and chatbot lures.</p></div>
+      <div class="card top-accent"><h3>Basis</h3><p>The curriculum’s <strong>Story Arc worksheet</strong>: Setting, Characters, Problem, Climax, Consequences, Lessons Learned, Your Story.</p></div>
+      <div class="card top-accent"><h3>Audience</h3><p><strong>School staff and educators</strong>, as a new staff-specific unit alongside Workplace Security and Data Privacy.</p></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>How it fits the CyberBOT curriculum</h2>
+    <ul>
+      <li><strong>Same unit template.</strong> Learning Objectives → Lead-In (with a stated discussion purpose) → e-learning course (10–15 min) → Post-Discussion → Important Learning Moment → Application of Learning in three tiers.</li>
+      <li><strong>Same storyline, one step further.</strong> The Masterminds built CyberBOT to scale attacks. In <em>The Mastermind Upgrade</em> they give it AI tools, which is exactly how AI changes real attacks: same goal, more scale and realism.</li>
+      <li><strong>Same values.</strong> Awareness, not fear. CyberBOT stays non-human and non-gendered, and the human cast is diverse and non-stereotyped.</li>
+      <li><strong>Builds on earlier units.</strong> It assumes staff know what a social engineer is (Workplace Security) and which data is valuable (Data Privacy), and it reuses the Story Arc worksheet from the student appendix as a staff activity.</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <h2>The story arc drives the e-learning</h2>
+    <table>
+      <thead><tr><th>Arc element</th><th>Screen(s)</th><th>Instructional job</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Setting</strong></td><td>2</td><td>Relevance: why schools, why staff, why now.</td></tr>
+        <tr><td><strong>Characters</strong></td><td>3</td><td>Identification: the learner sees themselves in Dana.</td></tr>
+        <tr><td><strong>Problem</strong></td><td>4–6</td><td>New knowledge (what AI changed), discovery (exploring the public sources), then Decision 1.</td></tr>
+        <tr><td><strong>Climax</strong></td><td>7</td><td>The hardest call: a familiar voice plus spoofed caller ID. Decision 2.</td></tr>
+        <tr><td><strong>Consequences</strong></td><td>8</td><td>Both endings side by side, plus two real cases for credibility.</td></tr>
+        <tr><td><strong>Lessons Learned</strong></td><td>9–11</td><td>The PAUSE method, a sorting practice and a knowledge check.</td></tr>
+        <tr><td><strong>Your Story</strong></td><td>12 + worksheet</td><td>Transfer: the learner applies it to their own role.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2>Alignment: objectives, practice, assessment</h2>
+    <table>
+      <thead><tr><th>Objective (Bloom’s level)</th><th>Where it’s taught and practiced</th><th>How it’s assessed</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Explain</strong> how AI makes social engineering more convincing (Understand)</td><td>“What AI changed” table; exploring the public sources</td><td>Knowledge check Q1; Lead-In vs. Post-Discussion answers</td></tr>
+        <tr><td><strong>Identify</strong> the warning signs that still work (Analyze)</td><td>Email and call scenarios; proof-vs.-red-flag sort</td><td>Sort activity (8 items); Q3</td></tr>
+        <tr><td><strong>Demonstrate</strong> second-channel verification (Apply)</td><td>Decisions 1 and 2; PAUSE; Tier II tabletop</td><td>Decision choices; Q2, Q5; tabletop responses</td></tr>
+        <tr><td><strong>Describe</strong> how and when to report (Understand/Apply)</td><td>The “good” ending; Important Learning Moment</td><td>Q4; “Your Story” reflection; Level 3 report rates</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2>Key design decisions</h2>
+    <details open><summary>Teach “verify the request,” not “spot the deepfake”</summary><div class="body"><p>Detection by ear or eye is unreliable and gets worse as the tools improve. Training people to listen for robotic voices builds false confidence. The durable control is process: pressure, normality, a second channel, sticking to procedure and reporting. Knowledge check Q5 deliberately offers “listen for robotic pauses” as a distractor.</p></div></details>
+    <details><summary>A mnemonic built for recall under pressure: PAUSE</summary><div class="body"><p>Five steps, and the word itself is the first behavior. It fits on a sticky note by the phone, and it replaces “look for typos,” which AI has made obsolete.</p></div></details>
+    <details><summary>Productive failure in the branching scenarios</summary><div class="body"><p>Every option gives specific feedback, including the “almost right” ones (replying to the email; asking a personal question). Learners can explore wrong answers safely, but only the safest choice unlocks the next screen. Each learner’s first choice is stored locally, so a facilitator could see where people go first.</p></div></details>
+    <details><summary>Show both endings</summary><div class="body"><p>The Consequences screen puts the breach next to the save. It makes the stakes concrete (FERPA, families targeted with their own children’s details) without fear tactics, and it shows that one report protects other schools too.</p></div></details>
+    <details><summary>Real cases, carefully chosen</summary><div class="body"><p>One business case (the Arup deepfake video call, about US$25M) shows scale. One K–12 case (the Pikesville High AI audio of a principal) shows it happens in schools. Sources are cited in the facilitator guide with a re-check date.</p></div></details>
+    <details><summary>Safe-by-design example content</summary><div class="body"><p>Every person, school and URL is fictional, and all domains use the reserved <span class="mono">.example</span> top-level domain, so nothing in the training points to a real site. The Tier III simulation guidance requires approval, consent for any voice or likeness, and aggregate-only reporting.</p></div></details>
+  </div>
+
+  <div class="section">
+    <h2>Accessibility</h2>
+    <div class="grid g2">
+      <div class="card"><ul>
+        <li>Fully keyboard operable, with visible focus. Focus moves to each new screen’s heading.</li>
+        <li>Feedback is announced to screen readers (live regions). The consequence tabs follow the ARIA tab pattern with arrow keys.</li>
+        <li>No audio is required: the voice call is shown as a transcript.</li>
+      </ul></div>
+      <div class="card"><ul>
+        <li>Text contrast meets WCAG AA. Color is never the only signal: “Correct” and “Not quite” are always spelled out.</li>
+        <li>Respects reduced-motion settings. Plain language, short screens.</li>
+        <li>Runs offline from local files, with no trackers and no external requests. Progress is saved only in the learner’s browser.</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Evaluation plan (Kirkpatrick)</h2>
+    <p>Level 1: exit poll. Level 2: knowledge check (pass = 4/5), the sort and the decision choices. Level 3: suspicious-message reports and simulation report-vs.-click rates at 30/60/90 days. Level 4: year-over-year incidents involving released data or payment fraud. Details are in the facilitator guide.</p>
+  </div>
+
+  <div class="section">
+    <h2>Production path</h2>
+    <table>
+      <thead><tr><th>This prototype</th><th>Production version</th></tr></thead>
+      <tbody>
+        <tr><td>HTML/JavaScript, runs from local files</td><td>Rebuild in <strong>Articulate Storyline 360</strong>: choices as button states, feedback as layers, gates and scores as variables, the arc tracker as a master-slide object</td></tr>
+        <tr><td>Placeholder robot art</td><td>Official CyberBOT and Masterminds art from the existing course library</td></tr>
+        <tr><td>Transcript of the call</td><td>Recorded voice-over from a consenting voice actor, with closed captions; an optional “cloned vs. real” comparison clip</td></tr>
+        <tr><td>Scores saved in the browser</td><td>Publish as SCORM 1.2 or xAPI to the LMS. Report completion, quiz score and first-choice data per decision.</td></tr>
+        <tr><td>Staff unit</td><td>A student version for grades 7–12 (a possible Unit F) with tiered activities, e.g., AI voice clones of friends and deepfake “screenshots”</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2>How AI was used to build this</h2>
+    <p>I designed the unit and directed an AI assistant (Claude) to help draft and code it. That mirrors the AI-assisted development workflow this kind of team uses. Controls I applied:</p>
+    <ul>
+      <li><strong>Human review</strong> of every learning objective, scenario, answer and piece of feedback for accuracy and tone.</li>
+      <li><strong>Fact verification</strong>: real-world cases and FBI guidance were checked against published sources, with dates recorded.</li>
+      <li><strong>Data handling</strong>: no client, student or staff information was used. The curriculum plan I was given served only as a structural reference (unit template and Story Arc headings); none of its text is reproduced, and the work sample stays offline.</li>
+      <li><strong>Automated testing</strong>: every screen, gate, score and saved answer was exercised in a headless browser, which checked for script errors, broken links and external requests.</li>
+    </ul>
+  </div>
+
+  <p class="foot">Work sample by Matthew Grote, prepared for Optiv. Extends the CyberBOT Security Awareness curriculum; not an official Optiv product.</p>
+</main>
+</body>
+</html>

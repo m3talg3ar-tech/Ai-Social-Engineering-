@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Story Arc Worksheet · Social Engineering in the AI Era</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .arcsheet { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); grid-template-areas:
+      ".       climax  climax  ."
+      "problem problem conseq  conseq"
+      "setting chars   chars   lessons"
+      "story   story   story   story";
+    gap: 18px; margin-top: 18px; }
+  @media (max-width: 860px) { .arcsheet { grid-template-columns: 1fr; grid-template-areas: "setting" "chars" "problem" "climax" "conseq" "lessons" "story"; } }
+  .box { background: var(--paper); border: 2px solid var(--navy); border-radius: var(--radius); padding: 14px 16px 16px; position: relative; display: flex; flex-direction: column; }
+  .box label { font-weight: 800; display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .box .hint { font-size: .85rem; color: var(--soft); margin: 0 0 8px; }
+  .num { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--navy); color: var(--paper); display: grid; place-items: center; font-size: .8rem; }
+  .box textarea { flex: 1; width: 100%; min-height: 110px; font: inherit; border: 1px solid #C9C3B6; border-radius: 8px; padding: 10px 12px; background: #fff; color: var(--ink); resize: vertical; }
+  .a-climax { grid-area: climax; border-color: var(--accent); background: var(--accent-wash); }
+  .a-climax .num { background: var(--accent); color: var(--navy); }
+  .a-problem { grid-area: problem; }
+  .a-conseq { grid-area: conseq; }
+  .a-setting { grid-area: setting; }
+  .a-chars { grid-area: chars; border-radius: 120px / 60px; padding: 18px 48px 26px; border-style: dashed; }
+  .a-lessons { grid-area: lessons; border-color: var(--good); }
+  .a-lessons .num { background: var(--good); }
+  .a-story { grid-area: story; }
+  .a-story textarea { min-height: 150px; }
+  .flow { font-weight: 700; color: var(--accent-ink); }
+  .ai-chip { font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--navy); color: var(--accent); margin-left: auto; }
+  .status { font-size: .88rem; color: var(--good); min-height: 1.2em; }
+  @media print {
+    @page { size: letter landscape; margin: 0.4in; }
+    main.wrap { padding: 0; max-width: none; }
+    .arcsheet { gap: 8px; grid-template-columns: repeat(4, 1fr); grid-template-areas:
+      ".       climax  climax  ."
+      "problem problem conseq  conseq"
+      "setting chars   chars   lessons"
+      "story   story   story   story"; }
+    .arcsheet { margin-top: 6px; }
+    .box { padding: 5px 8px 7px; }
+    .box label { font-size: 10.5pt; margin-bottom: 0; }
+    .num { width: 20px; height: 20px; font-size: 8pt; }
+    .box textarea { display: none; }
+    .box .print-text { display: block !important; min-height: 64px; border: 1px solid #999; border-radius: 6px; padding: 4px 7px; font-size: 9pt; line-height: 1.35; white-space: pre-wrap; }
+    .box .hint { font-size: 7.5pt; margin-bottom: 3px; line-height: 1.3; }
+    .a-chars { padding: 8px 36px 12px; }
+    h1 { font-size: 15pt; margin: 0; }
+    .eyebrow { font-size: 7pt; margin-bottom: 2px; }
+    .intro, .foot { display: none; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#sheet">Skip to worksheet</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand">Social Engineering <span>in the AI Era</span></div>
+    <nav class="topnav" aria-label="Lesson files">
+      <a href="index.html">Overview</a>
+      <a href="elearning.html">e-Learning</a>
+      <a href="facilitator-guide.html">Facilitator Guide</a>
+      <a href="story-arc-worksheet.html" aria-current="page">Story Arc Worksheet</a>
+      <a href="design-notes.html">Design Notes</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="eyebrow">Application of Learning · Tier I</p>
+  <h1>Story Arc Worksheet: AI-Era Social Engineering</h1>
+  <div class="intro">
+    <p class="lede">As a group, write a social engineering story set in <em>our</em> school. CyberBOT 2.0 must use at least one AI tool: an AI-written message, a cloned voice, a deepfake video or a chatbot.</p>
+    <p class="muted small">The story flows: <span class="flow">Setting → Characters → Problem → Climax → Consequences → Lessons Learned → Your Story</span>. Your answers save automatically in this browser only. Print a blank copy for paper use.</p>
+    <div class="btn-row no-print">
+      <button class="btn" id="example">Load the Laurel Ridge example</button>
+      <button class="btn" id="clear">Clear all</button>
+      <button class="btn btn-primary" id="print">Print / save as PDF</button>
+      <span class="status" id="status" aria-live="polite"></span>
+    </div>
+  </div>
+
+  <form class="arcsheet" id="sheet" onsubmit="return false">
+    <div class="box a-climax">
+      <label for="climax"><span class="num">4</span>Climax <span class="ai-chip">Where’s the AI?</span></label>
+      <p class="hint">What happens? The moment the attack peaks and someone must decide.</p>
+      <textarea id="climax" data-key="climax"></textarea>
+    </div>
+    <div class="box a-problem">
+      <label for="problem"><span class="num">3</span>Problem (Cyber Threat)</label>
+      <p class="hint">What is CyberBOT after? What public info did it gather, and how does it make first contact?</p>
+      <textarea id="problem" data-key="problem"></textarea>
+    </div>
+    <div class="box a-conseq">
+      <label for="conseq"><span class="num">5</span>Consequences</label>
+      <p class="hint">What happens if the attack works? What happens if someone pauses and verifies?</p>
+      <textarea id="conseq" data-key="conseq"></textarea>
+    </div>
+    <div class="box a-setting">
+      <label for="setting"><span class="num">1</span>Setting</label>
+      <p class="hint">Where and when? Why is it a good moment for an attacker?</p>
+      <textarea id="setting" data-key="setting"></textarea>
+    </div>
+    <div class="box a-chars">
+      <label for="chars"><span class="num">2</span>Characters</label>
+      <p class="hint">Who is targeted, who is impersonated, who helps? (CyberBOT 2.0 is always in the cast.)</p>
+      <textarea id="chars" data-key="chars"></textarea>
+    </div>
+    <div class="box a-lessons">
+      <label for="lessons"><span class="num">6</span>Lessons Learned</label>
+      <p class="hint">Which PAUSE step breaks the chain? What should staff do next time?</p>
+      <textarea id="lessons" data-key="lessons"></textarea>
+    </div>
+    <div class="box a-story">
+      <label for="story"><span class="num">7</span>Your Story</label>
+      <p class="hint">Tell the whole story in a short paragraph, as if you were warning a new colleague.</p>
+      <textarea id="story" data-key="story"></textarea>
+    </div>
+  </form>
+
+  <p class="foot">Worksheet structure adapted from the Story Arc Worksheet in the CyberBOT Security Awareness curriculum appendix. Work sample by Matthew Grote, prepared for Optiv; not an official Optiv product.</p>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "aiSE-storyarc-v1";
+  var areas = document.querySelectorAll("[data-key]");
+  var status = document.getElementById("status");
+  var example = {
+    setting: "Laurel Ridge Middle School, the Friday before winter break, 3:40 PM. The principal is at the district board meeting and staff are rushing to close out the semester.",
+    chars: "Dana Ruiz (registrar, the target) · Marcus Okafor (principal, impersonated) · Priya Shah (district IT security) · CyberBOT 2.0, working for the Masterminds.",
+    problem: "CyberBOT wants student records to sell and reuse. It used AI to scan the school website (staff directory), the principal’s welcome video (voice sample), the board meeting schedule (when he’s busy) and a concert post (a personal detail). It sends a flawless email from a lookalike domain asking Dana to upload the roster to a “new alert vendor” by 5:00, and to keep it quiet.",
+    climax: "Dana’s phone rings. Caller ID says Marcus, and the voice is his: an AI voice clone. “I really need you on this one. Just upload it.” Dana says, “I’ll call you right back,” hangs up, and calls his number from the staff directory.",
+    conseq: "If she had uploaded the file: 640 student records stolen, AI phishing aimed at families, a FERPA incident response and lost trust. Because she verified: the real Marcus says he never sent it, IT blocks the domain, and three other schools that got the same email are warned.",
+    lessons: "Verify the request, not the voice. PAUSE: Pressure check, Ask if it’s normal, Use a second channel, Stick to the process, Escalate & report. Report even when you didn’t fall for it.",
+    story: "On the last Friday before break, an email that sounded exactly like our principal asked our registrar to upload the student roster to a new vendor, quietly, by 5:00. Then he “called.” It was an AI voice clone. She hung up, called him back on the directory number, and found out it was a scam. One five-minute pause protected every family in the district."
+  };
+
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+  function saveAll() {
+    var data = {};
+    areas.forEach(function (a) { data[a.dataset.key] = a.value; });
+    try { localStorage.setItem(KEY, JSON.stringify(data)); status.textContent = "Saved in this browser."; } catch (e) { status.textContent = "Couldn’t save in this browser. Print to keep a copy."; }
+  }
+  // Each textarea gets a hidden full-text twin that is printed instead (textareas clip when printed)
+  areas.forEach(function (a) {
+    var twin = document.createElement("div");
+    twin.className = "print-text";
+    twin.hidden = true;
+    twin.setAttribute("aria-hidden", "true");
+    a.insertAdjacentElement("afterend", twin);
+    a._twin = twin;
+  });
+  function grow(a) { a.style.height = "auto"; a.style.height = (a.scrollHeight + 4) + "px"; a._twin.textContent = a.value; }
+  function growAll() { areas.forEach(grow); }
+  var data = load();
+  areas.forEach(function (a) {
+    if (data[a.dataset.key]) a.value = data[a.dataset.key];
+    a.addEventListener("input", function () { grow(a); saveAll(); });
+  });
+  growAll();
+  window.addEventListener("resize", growAll);
+  window.addEventListener("beforeprint", growAll);
+  document.getElementById("example").addEventListener("click", function () {
+    var hasText = Array.prototype.some.call(areas, function (a) { return a.value.trim(); });
+    if (hasText && !confirm("Replace what’s on the worksheet with the example?")) return;
+    areas.forEach(function (a) { a.value = example[a.dataset.key] || ""; });
+    growAll();
+    saveAll();
+    status.textContent = "Example loaded.";
+  });
+  document.getElementById("clear").addEventListener("click", function () {
+    if (!confirm("Clear every box on the worksheet?")) return;
+    areas.forEach(function (a) { a.value = ""; });
+    growAll();
+    saveAll();
+    status.textContent = "Cleared.";
+  });
+  document.getElementById("print").addEventListener("click", function () { window.print(); });
+})();
+</script>
+</body>
+</html>

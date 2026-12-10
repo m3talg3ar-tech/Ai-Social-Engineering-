@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CyberBOT 2.0: The Mastermind Upgrade · e-Learning</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  body { background: var(--navy); }
+  .player { max-width: 1040px; margin: 24px auto 48px; padding: 0 20px; }
+  .frame { background: var(--bg); border-radius: 14px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+
+  /* Story-arc tracker */
+  .arc { display: flex; background: var(--paper); border-bottom: 1px solid var(--line); padding: 12px 16px; gap: 6px; overflow-x: auto; }
+  .arc li { list-style: none; flex: 1 0 auto; text-align: center; font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 8px 10px; border-radius: 8px; color: var(--soft); background: #EEF1F5; white-space: nowrap; }
+  .arc li.done { background: var(--good-wash); color: var(--good); }
+  .arc li.now { background: var(--navy); color: var(--paper); }
+  .arc { margin: 0; }
+
+  .progress { height: 6px; background: #E5E1D8; }
+  .progress > div { height: 100%; width: 0; background: var(--accent); transition: width .35s ease; }
+
+  .screen { display: none; padding: 40px 48px 36px; min-height: 520px; }
+  .screen.active { display: block; animation: enter .35s ease-out; }
+  @keyframes enter { from { opacity: 0; transform: translateY(10px); } }
+  @media (max-width: 700px) { .screen { padding: 28px 20px; } }
+  .screen h2 { font-size: 1.9rem; }
+  .screen h2:focus { outline: none; }
+
+  .controls { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 24px; background: var(--paper); border-top: 1px solid var(--line); }
+  .count { font-size: .9rem; color: var(--soft); }
+
+  /* Title screen */
+  .title-screen { display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; align-items: center; }
+  @media (max-width: 800px) { .title-screen { grid-template-columns: 1fr; } }
+  .bot { width: 100%; max-width: 320px; margin: 0 auto; display: block; }
+
+  /* Character cards */
+  .avatar { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 1.3rem; color: var(--paper); margin-bottom: 12px; }
+
+  /* Before/after */
+  .vs th:first-child, .vs td:first-child { width: 26%; }
+
+  /* Hotspots (OSINT) */
+  .sources { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
+  @media (max-width: 700px) { .sources { grid-template-columns: 1fr; } }
+  .src { text-align: left; font: inherit; background: var(--paper); border: 2px dashed var(--line); border-radius: var(--radius); padding: 16px 18px; cursor: pointer; color: var(--ink); }
+  .src:hover { border-color: var(--accent); }
+  .src .reveal { display: none; margin-top: 8px; color: var(--soft); font-size: .95rem; }
+  .src[aria-expanded="true"] { border-style: solid; border-color: var(--accent); background: var(--accent-wash); }
+  .src[aria-expanded="true"] .reveal { display: block; color: var(--ink); }
+  .src strong { display: block; }
+
+  /* Email mockup */
+  .email { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; margin: 8px 0 20px; }
+  .email-head { background: #F1F3F6; padding: 14px 18px; font-size: .92rem; border-bottom: 1px solid var(--line); }
+  .email-head div { margin: 2px 0; }
+  .email-body { padding: 18px 22px; }
+  .email-body p { margin-bottom: .8em; }
+  .fake-link { color: #1D4ED8; text-decoration: underline; }
+  .mono { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: .9em; }
+
+  /* Phone call */
+  .call { display: grid; grid-template-columns: 260px 1fr; gap: 24px; align-items: start; margin-bottom: 20px; }
+  @media (max-width: 760px) { .call { grid-template-columns: 1fr; } }
+  .phone { background: var(--navy); color: var(--paper); border-radius: 28px; padding: 26px 20px; text-align: center; }
+  .phone .who { font-size: 1.3rem; font-weight: 700; margin: 10px 0 2px; }
+  .phone .num { color: var(--soft-dark); font-size: .9rem; }
+  .wave { display: block; margin: 18px auto 4px; }
+  .bubble { background: var(--paper); border: 1px solid var(--line); border-radius: 4px 16px 16px 16px; padding: 16px 20px; box-shadow: var(--shadow); font-size: 1.05rem; }
+
+  /* Choices */
+  .choices { display: grid; gap: 10px; margin: 10px 0 6px; }
+  .choice { text-align: left; font: inherit; padding: 14px 18px; border-radius: var(--radius); border: 2px solid var(--line); background: var(--paper); cursor: pointer; color: var(--ink); display: flex; gap: 12px; align-items: flex-start; }
+  .choice:hover { border-color: var(--navy); }
+  .choice .key { flex: none; width: 28px; height: 28px; border-radius: 50%; background: #EEF1F5; display: grid; place-items: center; font-weight: 700; font-size: .9rem; }
+  .choice.picked-good { border-color: var(--good); background: var(--good-wash); }
+  .choice.picked-mid { border-color: var(--accent); background: var(--accent-wash); }
+  .choice.picked-bad { border-color: var(--bad); background: var(--bad-wash); }
+  .feedback { margin-top: 12px; }
+  .feedback:empty { display: none; }
+
+  /* Tabs (consequences) */
+  .tabs { display: flex; gap: 8px; margin: 8px 0 0; flex-wrap: wrap; }
+  .tab { font: inherit; font-weight: 700; padding: 10px 18px; border-radius: 8px 8px 0 0; border: 2px solid var(--line); border-bottom: none; background: #EEF1F5; cursor: pointer; color: var(--ink); }
+  .tab[aria-selected="true"].bad-tab { background: var(--bad-wash); border-color: var(--bad); color: var(--bad); }
+  .tab[aria-selected="true"].good-tab { background: var(--good-wash); border-color: var(--good); color: var(--good); }
+  .panel { border: 2px solid var(--line); border-radius: 0 var(--radius) var(--radius) var(--radius); background: var(--paper); padding: 20px 24px; }
+  .panel.bad-panel { border-color: var(--bad); }
+  .panel.good-panel { border-color: var(--good); }
+  .chain { counter-reset: step; list-style: none; padding: 0; margin: 0; }
+  .chain li { counter-increment: step; position: relative; padding: 0 0 14px 44px; }
+  .chain li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--navy); color: var(--paper); display: grid; place-items: center; font-weight: 700; font-size: .9rem; }
+
+  /* PAUSE */
+  .pause { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 12px; }
+  @media (max-width: 860px) { .pause { grid-template-columns: 1fr; } }
+  .pcard { font: inherit; text-align: left; background: var(--paper); border: 2px solid var(--line); border-radius: var(--radius); padding: 18px 16px; cursor: pointer; color: var(--ink); min-height: 150px; display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; }
+  .pcard .letter { font-size: 2.6rem; font-weight: 800; color: var(--accent-ink); line-height: 1; }
+  .pcard .word { font-weight: 700; margin-top: 6px; }
+  .pcard .more { display: none; margin-top: 8px; font-size: .92rem; color: var(--soft); }
+  .pcard[aria-expanded="true"] { border-color: var(--navy); }
+  .pcard[aria-expanded="true"] .more { display: block; }
+
+  /* Sort activity */
+  .sort-item { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; margin-bottom: 10px; }
+  @media (max-width: 700px) { .sort-item { grid-template-columns: 1fr; } }
+  .sort-item .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .sort-item .btn { padding: 7px 12px; font-size: .9rem; }
+  .sort-item .why { grid-column: 1 / -1; font-size: .92rem; display: none; }
+  .sort-item.answered .why { display: block; }
+  .sort-item.right { border-color: var(--good); background: var(--good-wash); }
+  .sort-item.wrong { border-color: var(--bad); background: var(--bad-wash); }
+
+  /* Quiz */
+  .q { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 22px; margin-bottom: 16px; }
+  .q fieldset { border: none; padding: 0; margin: 0; }
+  .q legend { font-weight: 700; margin-bottom: 10px; padding: 0; }
+  .q label { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
+  .q label:hover { background: #F1F3F6; }
+  .q input { margin-top: 5px; }
+  .q .qfb { margin-top: 8px; font-size: .95rem; }
+  .q .qfb:empty { display: none; }
+  .score { font-size: 1.3rem; font-weight: 800; }
+
+  textarea { width: 100%; min-height: 84px; font: inherit; padding: 10px 12px; border: 1px solid #C9C3B6; border-radius: 8px; background: #fff; color: var(--ink); resize: vertical; }
+  label.block { display: block; font-weight: 600; margin: 14px 0 6px; }
+
+  .done-badge { display: inline-flex; align-items: center; gap: 10px; background: var(--good-wash); color: var(--good); font-weight: 800; padding: 10px 18px; border-radius: 999px; }
+</style>
+</head>
+<body>
+<a class="skip" href="#stage">Skip to lesson content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand">Social Engineering <span>in the AI Era</span></div>
+    <nav class="topnav" aria-label="Lesson files">
+      <a href="index.html">Overview</a>
+      <a href="elearning.html" aria-current="page">e-Learning</a>
+      <a href="facilitator-guide.html">Facilitator Guide</a>
+      <a href="story-arc-worksheet.html">Story Arc Worksheet</a>
+      <a href="design-notes.html">Design Notes</a>
+    </nav>
+  </div>
+</header>
+
+<div class="player">
+  <div class="frame">
+    <ol class="arc" id="arc" aria-label="Story arc progress">
+      <li data-stage="setting">Setting</li>
+      <li data-stage="characters">Characters</li>
+      <li data-stage="problem">Problem</li>
+      <li data-stage="climax">Climax</li>
+      <li data-stage="consequences">Consequences</li>
+      <li data-stage="lessons">Lessons Learned</li>
+      <li data-stage="story">Your Story</li>
+    </ol>
+    <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+
+    <div id="stage" aria-live="off">
+
+    <!-- 0 TITLE -->
+    <section class="screen" data-stage="" aria-labelledby="s0h">
+      <div class="title-screen">
+        <div>
+          <p class="eyebrow">Staff-Specific Unit · e-Learning · 12–15 minutes</p>
+          <h2 id="s0h" tabindex="-1" style="font-size:2.4rem">CyberBOT 2.0: The Mastermind Upgrade</h2>
+          <p class="lede">The Masterminds just gave CyberBOT a new toolkit: AI that writes flawless emails, clones voices and fakes faces. In this story you’ll follow one school office through a single Friday afternoon and decide what happens next.</p>
+          <h3>By the end, you’ll be able to:</h3>
+          <ul>
+            <li>Explain how AI tools make social engineering more convincing.</li>
+            <li>Identify the warning signs that still work when the writing, voice or video looks real.</li>
+            <li>Verify an unusual request through a trusted second channel before acting.</li>
+            <li>Report a suspected AI-enabled attack using your school’s process.</li>
+          </ul>
+          <div class="btn-row" style="margin-top:20px"><button class="btn btn-accent" data-next>Start the story →</button></div>
+        </div>
+        <svg class="bot" viewBox="0 0 240 260" role="img" aria-label="CyberBOT 2.0, a robot with a glowing visor and an AI chip on its chest (placeholder art)">
+          <line x1="120" y1="14" x2="120" y2="44" stroke="#13233A" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="120" cy="12" r="10" fill="#E9A23B"/>
+          <rect x="44" y="44" width="152" height="112" rx="26" fill="#13233A"/>
+          <rect x="62" y="78" width="116" height="38" rx="19" fill="#E9A23B"/>
+          <circle cx="94" cy="97" r="8" fill="#13233A"/><circle cx="146" cy="97" r="8" fill="#13233A"/>
+          <rect x="96" y="128" width="48" height="8" rx="4" fill="#2C4466"/>
+          <rect x="30" y="84" width="14" height="40" rx="6" fill="#2C4466"/><rect x="196" y="84" width="14" height="40" rx="6" fill="#2C4466"/>
+          <rect x="58" y="166" width="124" height="82" rx="20" fill="#1C3150"/>
+          <rect x="94" y="186" width="52" height="42" rx="8" fill="#E9A23B"/>
+          <text x="120" y="214" text-anchor="middle" font-family="system-ui, Arial" font-weight="800" font-size="18" fill="#13233A">AI</text>
+        </svg>
+      </div>
+      <p class="small muted" style="margin-top:18px">Placeholder art. In production, swap in the official CyberBOT character.</p>
+    </section>
+
+    <!-- 1 SETTING -->
+    <section class="screen" data-stage="setting" aria-labelledby="s1h">
+      <p class="eyebrow">Setting</p>
+      <h2 id="s1h" tabindex="-1">Laurel Ridge Middle School · Friday, 3:40 PM</h2>
+      <p class="lede">It’s the last afternoon before winter break. Buses are rolling out, the holiday concert was last night, and the front office is trying to close out the semester.</p>
+      <div class="grid g3" style="margin-top:20px">
+        <div class="card top-accent"><h3>Why schools?</h3><p>Schools hold exactly what social engineers want: student records, staff payroll, vendor payments and a network that hundreds of people log into.</p></div>
+        <div class="card top-accent"><h3>Why staff?</h3><p>You’re trusted, busy and helpful. Attackers don’t break in; they ask someone friendly for help at a busy moment.</p></div>
+        <div class="card top-accent"><h3>Why now?</h3><p>Deadlines, holidays and leaders who are out of the building are perfect cover for a “just this once” request.</p></div>
+      </div>
+      <div class="callout navy" style="margin-top:24px"><p><strong>Social engineering</strong> is manipulating people, not computers, into giving up information, access or money. AI doesn’t change the goal. It changes how real the request looks.</p></div>
+    </section>
+
+    <!-- 2 CHARACTERS -->
+    <section class="screen" data-stage="characters" aria-labelledby="s2h">
+      <p class="eyebrow">Characters</p>
+      <h2 id="s2h" tabindex="-1">Meet the people in today’s story</h2>
+      <div class="grid g4" style="margin-top:16px">
+        <div class="card"><div class="avatar" style="background:#1F6E46" aria-hidden="true">DR</div><h3>Dana Ruiz</h3><p class="small muted">Registrar, front office</p><p>Knows every family by name. Has access to the student information system.</p></div>
+        <div class="card"><div class="avatar" style="background:#2C4466" aria-hidden="true">MO</div><h3>Marcus Okafor</h3><p class="small muted">Principal</p><p>At the district board meeting this afternoon. His welcome video is on the school website.</p></div>
+        <div class="card"><div class="avatar" style="background:#6B4E9B" aria-hidden="true">PS</div><h3>Priya Shah</h3><p class="small muted">District IT security coordinator</p><p>Runs the help desk and the “Report Phish” button. Would always rather get a false alarm.</p></div>
+        <div class="card" style="background:var(--navy);color:var(--paper);border-color:var(--navy)"><div class="avatar" style="background:#E9A23B;color:#13233A" aria-hidden="true">AI</div><h3 style="color:var(--paper)">CyberBOT 2.0</h3><p class="small" style="color:var(--soft-dark)">Working for the Masterminds</p><p style="color:var(--soft-dark)">Same mission, new toolkit: a language model, a voice cloner and a deepfake video kit.</p></div>
+      </div>
+    </section>
+
+    <!-- 3 PROBLEM: what changed -->
+    <section class="screen" data-stage="problem" aria-labelledby="s3h">
+      <p class="eyebrow">Problem (Cyber Threat)</p>
+      <h2 id="s3h" tabindex="-1">The Mastermind Upgrade: what AI changed</h2>
+      <p>Social engineering used to leave fingerprints. Generative AI wipes many of them away.</p>
+      <table class="vs">
+        <thead><tr><th scope="col"></th><th scope="col">Before AI</th><th scope="col">With CyberBOT 2.0</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Writing</th><td>Typos, odd grammar, generic “Dear user”</td><td>Polished, personal, in the boss’s own tone, in any language</td></tr>
+          <tr><th scope="row">Research</th><td>Hours of digging per target</td><td>Seconds to summarize everything public about a school and its staff</td></tr>
+          <tr><th scope="row">Voice</th><td>A stranger’s voice on the phone</td><td>A cloned voice built from public recordings of someone you know</td></tr>
+          <tr><th scope="row">Video</th><td>Not possible</td><td>Deepfake faces on a video call</td></tr>
+          <tr><th scope="row">Scale</th><td>One attacker, a few targets</td><td>Thousands of personalized messages at once</td></tr>
+        </tbody>
+      </table>
+      <div class="callout"><p><strong>Key idea:</strong> the old advice, “look for bad spelling,” no longer protects you. A perfect message can still be fake.</p></div>
+    </section>
+
+    <!-- 4 PROBLEM: OSINT hotspots -->
+    <section class="screen" data-stage="problem" aria-labelledby="s4h">
+      <p class="eyebrow">Problem (Cyber Threat)</p>
+      <h2 id="s4h" tabindex="-1">How CyberBOT studied Laurel Ridge</h2>
+      <p>Everything CyberBOT needed was public. <strong>Select each source</strong> to see what it gave away. <span class="muted" id="srcCount">(0 of 4 explored)</span></p>
+      <div class="sources" id="sources">
+        <button class="src" aria-expanded="false"><strong>🌐 School website: staff directory</strong><span class="reveal">Names, titles and email format (first initial + last name). Now CyberBOT knows Dana handles student records.</span></button>
+        <button class="src" aria-expanded="false"><strong>🎥 Principal’s welcome video</strong><span class="reveal">Two minutes of Mr. Okafor speaking clearly: enough public audio to train a convincing voice clone.</span></button>
+        <button class="src" aria-expanded="false"><strong>📺 Board meeting livestream schedule</strong><span class="reveal">Tells CyberBOT exactly when the principal will be busy and hard to reach: Friday afternoon.</span></button>
+        <button class="src" aria-expanded="false"><strong>📸 School social media post</strong><span class="reveal">“What a holiday concert!” A real, recent detail to drop into the message so it feels personal and legitimate.</span></button>
+      </div>
+      <div class="callout navy" style="margin-top:20px"><p>None of this is secret, and none of it needs to be. The defense isn’t hiding everything; it’s <strong>verifying requests</strong> no matter how real they sound.</p></div>
+    </section>
+
+    <!-- 5 PROBLEM: decision 1 email -->
+    <section class="screen" data-stage="problem" data-gate="d1" aria-labelledby="s5h">
+      <p class="eyebrow">Problem (Cyber Threat) · Decision 1</p>
+      <h2 id="s5h" tabindex="-1">3:42 PM: an email lands in Dana’s inbox</h2>
+      <div class="email" role="group" aria-label="Email message">
+        <div class="email-head">
+          <div><strong>From:</strong> Marcus Okafor &lt;<span class="mono">m.okafor@laurelridge-sd.example</span>&gt;</div>
+          <div><strong>To:</strong> Dana Ruiz</div>
+          <div><strong>Subject:</strong> Quick favor before break (confidential)</div>
+        </div>
+        <div class="email-body">
+          <p>Hi Dana,</p>
+          <p>Thank you again for everything you did to make last night’s holiday concert run so smoothly. The families noticed!</p>
+          <p>I need one quick favor before you head out. The district is moving us to a new emergency alert vendor, SafeSignal, and they need our student roster with guardian contacts and birthdates by 5:00 today to load it over break. Please export it from the student system and upload it here: <span class="fake-link mono">safesignal-alerts.example/upload</span></p>
+          <p>Please keep this between us until the board announces it Monday. I’m in the board session all afternoon, so email is best.</p>
+          <p>Thanks so much,<br>Marcus</p>
+        </div>
+      </div>
+      <p><strong>What should Dana do?</strong></p>
+      <div class="choices" data-decision="d1">
+        <button class="choice" data-grade="bad" data-fb="Not safe. The email is flawless and friendly, but it asks for protected student records through an unfamiliar link, under a deadline, in secret. Those are the signs that matter. The sender’s domain is also off by one hyphen: laurelridge-sd instead of laurelridgesd."><span class="key">A</span><span>It mentions the concert and sounds just like Marcus. Export the roster and upload it before 5:00.</span></button>
+        <button class="choice" data-grade="mid" data-fb="Better instinct, wrong channel. Replying goes straight back to whoever sent the message, and CyberBOT will happily reply “Yes, it’s me!” Ask through a channel the attacker doesn’t control."><span class="key">B</span><span>Reply to the email and ask Marcus to confirm it’s really him.</span></button>
+        <button class="choice" data-grade="good" data-fb="Exactly right. Dana pauses and plans to verify using a number she already has, not anything in the message. A request to send student records outside the normal process deserves a check, no matter who seems to be asking."><span class="key">C</span><span>Pause. Don’t click. Check with Marcus using the number in the staff directory, not anything in the email.</span></button>
+      </div>
+      <div class="feedback" aria-live="polite"></div>
+    </section>
+
+    <!-- 6 CLIMAX: decision 2 voice call -->
+    <section class="screen" data-stage="climax" data-gate="d2" aria-labelledby="s6h">
+      <p class="eyebrow">Climax · Decision 2</p>
+      <h2 id="s6h" tabindex="-1">3:47 PM: before Dana can dial, her phone rings</h2>
+      <div class="call">
+        <div class="phone" aria-label="Incoming call screen">
+          <div class="small" style="color:var(--soft-dark)">Incoming call</div>
+          <div class="who">Marcus Okafor</div>
+          <div class="num">Principal · mobile</div>
+          <svg class="wave" width="200" height="50" viewBox="0 0 200 50" aria-hidden="true">
+            <g fill="#E9A23B"><rect x="4" y="20" width="6" height="10" rx="3"/><rect x="16" y="12" width="6" height="26" rx="3"/><rect x="28" y="6" width="6" height="38" rx="3"/><rect x="40" y="16" width="6" height="18" rx="3"/><rect x="52" y="10" width="6" height="30" rx="3"/><rect x="64" y="2" width="6" height="46" rx="3"/><rect x="76" y="14" width="6" height="22" rx="3"/><rect x="88" y="8" width="6" height="34" rx="3"/><rect x="100" y="18" width="6" height="14" rx="3"/><rect x="112" y="6" width="6" height="38" rx="3"/><rect x="124" y="12" width="6" height="26" rx="3"/><rect x="136" y="4" width="6" height="42" rx="3"/><rect x="148" y="16" width="6" height="18" rx="3"/><rect x="160" y="10" width="6" height="30" rx="3"/><rect x="172" y="18" width="6" height="14" rx="3"/><rect x="184" y="21" width="6" height="8" rx="3"/></g>
+          </svg>
+          <div class="small" style="color:var(--soft-dark)">0:23</div>
+        </div>
+        <div>
+          <p class="small muted" style="margin-bottom:6px">Transcript (the voice sounds exactly like Mr. Okafor)</p>
+          <div class="bubble">“Dana, hey, it’s Marcus. I’ve only got a second, I’m stuck in the board session. Did you get my email? SafeSignal needs that file by five or we lose the safety grant. I really need you on this one. Just upload it and I’ll explain Monday. Thank you!”</div>
+          <p class="small muted" style="margin-top:10px">Caller ID shows the principal’s name. Caller ID can be faked (“spoofed”).</p>
+        </div>
+      </div>
+      <p><strong>The voice, the name and the email all match. What should Dana do?</strong></p>
+      <div class="choices" data-decision="d2">
+        <button class="choice" data-grade="bad" data-fb="This is the moment CyberBOT built the whole attack around. A familiar voice plus a matching email feels like proof, but both came from the attacker. A cloned voice is not proof of identity."><span class="key">A</span><span>That settles it: it’s his voice. Upload the file.</span></button>
+        <button class="choice" data-grade="mid" data-fb="Partly helpful. A personal question can trip up an attacker, but AI-assisted attackers research their targets, and the answer may be public. It also keeps Dana on the attacker’s call. Hanging up and calling back is stronger."><span class="key">B</span><span>Ask him a personal question only Marcus would know.</span></button>
+        <button class="choice" data-grade="good" data-fb="That’s the move. “I’ll call you right back” is polite, fast and decisive. Dana hangs up and calls Marcus’s number from the staff directory (or the board office). A real principal won’t mind; an attacker can’t answer a call they didn’t place."><span class="key">C</span><span>Say “I’ll call you right back,” hang up, and call Marcus on the number she already has.</span></button>
+        <button class="choice" data-grade="bad" data-fb="Texting the number that just called you still goes to the attacker. When the incoming call or message might be the attack, start a new conversation on a channel you trust."><span class="key">D</span><span>Text the number that just called to confirm it’s really him.</span></button>
+      </div>
+      <div class="feedback" aria-live="polite"></div>
+    </section>
+
+    <!-- 7 CONSEQUENCES -->
+    <section class="screen" data-stage="consequences" aria-labelledby="s7h">
+      <p class="eyebrow">Consequences</p>
+      <h2 id="s7h" tabindex="-1">Two Fridays: how the story ends depends on one pause</h2>
+      <div class="tabs" role="tablist" aria-label="Story endings">
+        <button class="tab bad-tab" role="tab" id="tab-bad" aria-controls="p-bad" aria-selected="true">If Dana had sent the file</button>
+        <button class="tab good-tab" role="tab" id="tab-good" aria-controls="p-good" aria-selected="false" tabindex="-1">Because Dana verified</button>
+      </div>
+      <div class="panel bad-panel" role="tabpanel" id="p-bad" aria-labelledby="tab-bad">
+        <ol class="chain">
+          <li><strong>640 student records leave the building:</strong> names, birthdates and guardian contacts.</li>
+          <li><strong>The Masterminds sell and reuse the data.</strong> Families start getting AI-written messages using their child’s real name and teacher: “Your student’s lunch account is overdue, pay here.”</li>
+          <li><strong>The district launches an incident response:</strong> investigation, legal review, notification letters under student-privacy law (FERPA) and state breach rules.</li>
+          <li><strong>Trust takes the biggest hit:</strong> families, staff and the community wonder what else is exposed.</li>
+        </ol>
+      </div>
+      <div class="panel good-panel" role="tabpanel" id="p-good" aria-labelledby="tab-good" hidden>
+        <ol class="chain">
+          <li><strong>Marcus answers from the board office:</strong> “I never sent that. Don’t upload anything.”</li>
+          <li><strong>Dana clicks Report Phish and calls Priya</strong> in district IT, sharing the time of the call and the number shown.</li>
+          <li><strong>Priya finds the lookalike domain</strong> and blocks it district-wide. Three other schools’ registrars got the same email that afternoon.</li>
+          <li><strong>One five-minute pause protected thousands of records</strong> and gave every school an early warning.</li>
+        </ol>
+      </div>
+      <h3 style="margin-top:28px">This isn’t science fiction</h3>
+      <div class="grid g2">
+        <div class="card top-navy"><p class="eyebrow">Business · 2024</p><h3>The deepfake video call</h3><p>A finance employee at the engineering firm Arup, in Hong Kong, was suspicious of an email from the “CFO.” Then a video call with deepfaked senior colleagues, built from public footage, convinced them. About <strong>US$25 million</strong> was sent across 15 transfers.</p></div>
+        <div class="card top-navy"><p class="eyebrow">K–12 · 2024</p><h3>The fake principal recording</h3><p>At Pikesville High School in Maryland, the athletic director used AI to fake an audio clip of the principal making offensive remarks. It spread widely before it was exposed. In April 2025 he took a plea deal and received a <strong>four-month jail sentence</strong>.</p></div>
+      </div>
+      <p class="small muted">Sources are listed in the Facilitator Guide.</p>
+    </section>
+
+    <!-- 8 LESSONS: PAUSE -->
+    <section class="screen" data-stage="lessons" aria-labelledby="s8h">
+      <p class="eyebrow">Lessons Learned</p>
+      <h2 id="s8h" tabindex="-1">Verify the request, not the voice</h2>
+      <p>You can’t reliably spot a deepfake by ear or by eye, and you don’t have to. When a request is unusual, <strong>PAUSE</strong>. Select each letter.</p>
+      <div class="pause" id="pause">
+        <button class="pcard" aria-expanded="false"><div class="letter">P</div><div class="word">Pressure check</div><div class="more">Urgency, secrecy, flattery or fear? Pressure is the attacker’s main tool, because it stops you from thinking.</div></button>
+        <button class="pcard" aria-expanded="false"><div class="letter">A</div><div class="word">Ask: is this normal?</div><div class="more">Would this person usually ask for this, this way? Student records by upload link, payroll changes by email, gift cards: never normal.</div></button>
+        <button class="pcard" aria-expanded="false"><div class="letter">U</div><div class="word">Use a second channel</div><div class="more">Verify with a number or address you already have: the staff directory, a walk down the hall. Never with contact details from the message.</div></button>
+        <button class="pcard" aria-expanded="false"><div class="letter">S</div><div class="word">Stick to the process</div><div class="more">Real leaders don’t ask you to skip approvals “just this once.” The process protects you too.</div></button>
+        <button class="pcard" aria-expanded="false"><div class="letter">E</div><div class="word">Escalate &amp; report</div><div class="more">Report it, even if you didn’t fall for it. Your report may be the early warning for everyone else.</div></button>
+      </div>
+      <div class="callout good" style="margin-top:22px"><p><strong>Tip from the FBI:</strong> agree on a <strong>secret word or phrase</strong> to verify identity. Families can use one, and so can school teams for money or data requests (FBI IC3 Public Service Announcement, December 2024).</p></div>
+    </section>
+
+    <!-- 9 LESSONS: sort -->
+    <section class="screen" data-stage="lessons" data-gate="sort" aria-labelledby="s9h">
+      <p class="eyebrow">Lessons Learned · Practice</p>
+      <h2 id="s9h" tabindex="-1">Proof it’s real, or red flag?</h2>
+      <p>For each detail from the story, decide: does it <strong>prove</strong> the request is real, or is it a <strong>red flag</strong>? <span class="muted" id="sortCount">(0 of 8 answered)</span></p>
+      <div id="sort">
+        <div class="sort-item" data-answer="notproof"><span>The email is perfectly written, with no typos.</span><span class="btns"><button class="btn" data-pick="notproof">Not proof</button><button class="btn" data-pick="flag">Red flag</button></span><span class="why">Not proof. AI writes flawless text. Good writing tells you nothing about who sent it.</span></div>
+        <div class="sort-item" data-answer="flag"><span>“Please keep this between us until Monday.”</span><span class="btns"><button class="btn" data-pick="notproof">Not proof</button><button class="btn" data-pick="flag">Red flag</button></span><span class="why">Red flag. Secrecy cuts you off from the people who could spot the scam.</span></div>
+        <div class="sort-item" data-answer="notproof"><span>It’s the principal’s voice on the phone.</span><span class="btns"><button class="btn" data-pick="notproof">Not proof</button><button class="btn" data-pick="flag">Red flag</button></span><span class="why">Not proof. Voices can be cloned from public recordings.</span></div>
+        <div class="sort-item" data-answer="flag"><span>“They need it by 5:00 or we lose the grant.”</span><span class="btns"><button class="btn" data-pick="notproof">Not proof</button><button class="btn" data-pick="flag">Red flag</button></span><span class="why">Red flag. An artificial deadline is pressure designed to skip your judgment.</span></div>
+        <div class="sort-item" data-answer="notproof"><span>Caller ID shows “Marcus Okafor.”</span><span class="btns"><button class="btn" data-pick="notproof">Not proof</button><button class="btn" data-pick="flag">Red flag</button></span><span class="why">Not proof. Caller ID can be spoofed to show any name or number.</span></div>
+        <div class="sort-item" data-answer="flag"><span>Upload the records to a new vendor link instead of the usual system.</span><span class="btns"><button class="btn" data-pick="notproof">Not proof</button><button class="btn" data-pick="flag">Red flag</button></span><span class="why">Red flag. A new channel, link or app for sensitive data is a classic move.</span></div>
+        <div class="sort-item" data-answer="notproof"><span>It mentions last night’s holiday concert.</span><span class="btns"><button class="btn" data-pick="notproof">Not proof</button><button class="btn" data-pick="flag">Red flag</button></span><span class="why">Not proof. Public details from social media make fakes feel personal.</span></div>
+        <div class="sort-item" data-answer="flag"><span>“Skip the usual approval just this once.”</span><span class="btns"><button class="btn" data-pick="notproof">Not proof</button><button class="btn" data-pick="flag">Red flag</button></span><span class="why">Red flag. Bypassing process is exactly what the attacker needs.</span></div>
+      </div>
+      <div class="feedback" id="sortDone" aria-live="polite"></div>
+    </section>
+
+    <!-- 10 KNOWLEDGE CHECK -->
+    <section class="screen" data-stage="lessons" data-gate="quiz" aria-labelledby="s10h">
+      <p class="eyebrow">Lessons Learned · Knowledge check</p>
+      <h2 id="s10h" tabindex="-1">Five quick questions</h2>
+      <form id="quiz">
+        <div class="q" data-correct="b" data-fb="Generative AI removes the old tells (typos, generic greetings) and lets attackers personalize and scale. The goal of social engineering hasn’t changed.">
+          <fieldset><legend>1. What is the biggest way AI has changed social engineering?</legend>
+          <label><input type="radio" name="q1" value="a"> It lets attackers break into systems without people.</label>
+          <label><input type="radio" name="q1" value="b"> It makes fake messages, voices and videos more convincing and easier to scale.</label>
+          <label><input type="radio" name="q1" value="c"> It only affects large companies, not schools.</label></fieldset><div class="qfb" aria-live="polite"></div></div>
+        <div class="q" data-correct="c" data-fb="A cloned voice and a spoofed caller ID can both come from the attacker. Hang up and call back on a number you already have.">
+          <fieldset><legend>2. A caller sounds exactly like your superintendent and asks you to approve an urgent vendor payment. What’s the best next step?</legend>
+          <label><input type="radio" name="q2" value="a"> Approve it: you recognize the voice.</label>
+          <label><input type="radio" name="q2" value="b"> Call back the number that appears on your caller ID.</label>
+          <label><input type="radio" name="q2" value="c"> Hang up and call the superintendent’s office using the number in the staff directory.</label></fieldset><div class="qfb" aria-live="polite"></div></div>
+        <div class="q" data-correct="a" data-fb="Pressure (urgency + secrecy) and a request to bypass normal process are the signs that still work, however polished the message looks.">
+          <fieldset><legend>3. Which combination is the strongest warning sign?</legend>
+          <label><input type="radio" name="q3" value="a"> A tight deadline, a request for secrecy, and a new link for sensitive data.</label>
+          <label><input type="radio" name="q3" value="b"> A spelling mistake in the subject line.</label>
+          <label><input type="radio" name="q3" value="c"> A message that mentions a recent school event.</label></fieldset><div class="qfb" aria-live="polite"></div></div>
+        <div class="q" data-correct="b" data-fb="Report it even if you didn’t fall for it. Others may have received the same message, and IT can block it for everyone.">
+          <fieldset><legend>4. You spotted and ignored a suspicious AI-generated email. Should you still report it?</legend>
+          <label><input type="radio" name="q4" value="a"> No, nothing happened, so there’s nothing to report.</label>
+          <label><input type="radio" name="q4" value="b"> Yes. Your report can protect colleagues who got the same message.</label>
+          <label><input type="radio" name="q4" value="c"> Only if you clicked the link.</label></fieldset><div class="qfb" aria-live="polite"></div></div>
+        <div class="q" data-correct="c" data-fb="The FBI recommends a secret word or phrase to verify identity. It’s a second factor for humans that a voice clone can’t guess.">
+          <fieldset><legend>5. What simple control does the FBI recommend to defeat voice-clone scams?</legend>
+          <label><input type="radio" name="q5" value="a"> Only answering calls from saved contacts.</label>
+          <label><input type="radio" name="q5" value="b"> Listening for robotic pauses in the voice.</label>
+          <label><input type="radio" name="q5" value="c"> Agreeing on a secret word or phrase to verify identity.</label></fieldset><div class="qfb" aria-live="polite"></div></div>
+        <div class="btn-row"><button type="submit" class="btn btn-primary">Check my answers</button><span class="score" id="score" aria-live="polite"></span></div>
+      </form>
+    </section>
+
+    <!-- 11 YOUR STORY -->
+    <section class="screen" data-stage="story" aria-labelledby="s11h">
+      <p class="eyebrow">Your Story</p>
+      <h2 id="s11h" tabindex="-1">Now make it yours</h2>
+      <p>Dana’s story is fictional; yours isn’t. Answer three questions. Your answers stay on this computer (saved in this browser only) and you’ll use them in the team activity.</p>
+      <label class="block" for="r1">1. What request could an attacker send <em>you</em>, in your role, that would cause real harm?</label>
+      <textarea id="r1" data-save="r1" placeholder="e.g., change a staff member’s direct deposit; share a class roster; reset a student’s password"></textarea>
+      <label class="block" for="r2">2. What trusted second channel will you use to verify it?</label>
+      <textarea id="r2" data-save="r2" placeholder="e.g., the main office line from the staff directory; walk down the hall"></textarea>
+      <label class="block" for="r3">3. Who do you report suspected social engineering to, and how?</label>
+      <textarea id="r3" data-save="r3" placeholder="e.g., Report Phish button + call the district help desk"></textarea>
+      <div class="callout navy" style="margin-top:22px"><p><strong>Remember:</strong> verify the request, not the voice. One pause can protect a whole district.</p></div>
+      <div class="btn-row"><span class="done-badge" id="doneBadge" hidden>✓ Module complete</span><a class="btn" href="story-arc-worksheet.html">Open the Story Arc worksheet →</a></div>
+    </section>
+
+    </div><!-- /stage -->
+
+    <div class="controls no-print">
+      <button class="btn" id="back">← Back</button>
+      <span class="count" id="count" aria-live="polite"></span>
+      <button class="btn btn-primary" id="next">Next →</button>
+    </div>
+  </div>
+  <p class="small" style="color:var(--soft-dark);text-align:center;margin-top:16px">Work sample by Matthew Grote, prepared for Optiv. Extends the CyberBOT storyline; not an official Optiv product. All people, schools and domains in the story are fictional (.example domains).</p>
+</div>
+
+<script src="assets/elearning.js"></script>
+</body>
+</html>

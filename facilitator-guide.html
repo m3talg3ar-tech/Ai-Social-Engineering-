@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Facilitator Guide · Social Engineering in the AI Era</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .fill { display: inline-block; min-width: 220px; border-bottom: 2px solid var(--soft); }
+  .agenda td:first-child { white-space: nowrap; font-weight: 700; width: 110px; }
+  .inject { border-left: 6px solid var(--navy); }
+  .key-ans { font-weight: 700; color: var(--good); }
+  ol.tight li, ul.tight li { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand">Social Engineering <span>in the AI Era</span></div>
+    <nav class="topnav" aria-label="Lesson files">
+      <a href="index.html">Overview</a>
+      <a href="elearning.html">e-Learning</a>
+      <a href="facilitator-guide.html" aria-current="page">Facilitator Guide</a>
+      <a href="story-arc-worksheet.html">Story Arc Worksheet</a>
+      <a href="design-notes.html">Design Notes</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Staff-Specific Unit · Facilitator Guide</p>
+    <h1>Social Engineering in the AI Era</h1>
+    <p class="lede">Generative AI lets cybercriminals write flawless messages, clone familiar voices and fake faces on video. This unit shows school staff how those attacks work and builds one habit that defeats them: <strong>verify the request, not the voice.</strong></p>
+    <div class="meta"><span class="pill">45–60 minutes</span><span class="pill">All school staff</span><span class="pill">e-Learning + discussion + tiered activities</span></div>
+  </div>
+</section>
+
+<main class="wrap" id="content">
+
+  <div class="btn-row no-print" style="margin-bottom:28px">
+    <button class="btn" onclick="document.querySelectorAll('details').forEach(function(d){d.open=true}); window.print()">Print this guide</button>
+    <a class="btn" href="story-arc-worksheet.html">Story Arc worksheet</a>
+    <a class="btn btn-primary" href="elearning.html">Open the e-learning →</a>
+  </div>
+
+  <div class="section">
+    <h2>Unit at a glance</h2>
+    <table>
+      <tr><th scope="row">Audience</th><td>All school and district staff. Highest-risk roles: front office and registrars, finance and payroll, HR, administrators, IT help desk.</td></tr>
+      <tr><th scope="row">Where it fits</th><td>After the staff units <em>Workplace Security</em> and <em>Data Privacy</em>. It builds on “What are social engineers?” and on knowing which student and staff data are valuable.</td></tr>
+      <tr><th scope="row">Components</th><td>Lead-In discussion · e-learning <em>CyberBOT 2.0: The Mastermind Upgrade</em> (12–15 min) · Post-Discussion · Important Learning Moment · Application of Learning (Tier I–III) · Story Arc worksheet</td></tr>
+      <tr><th scope="row">Materials</th><td>Projector or individual devices · printed or digital Story Arc worksheets (one per group) · your district’s reporting contacts, filled in below</td></tr>
+      <tr><th scope="row">Tone</th><td>Like the rest of the curriculum, the goal is awareness, not fear. Celebrate good catches and reports; never shame anyone who was fooled.</td></tr>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2>Learning Objectives</h2>
+    <ul class="tight">
+      <li>Staff will be able to <strong>explain</strong> how generative AI makes social engineering attacks more convincing and easier to scale.</li>
+      <li>Staff will be able to <strong>identify</strong> the warning signs that remain reliable when a message, voice or video appears authentic.</li>
+      <li>Staff will be able to <strong>demonstrate</strong> verifying an unusual request through a trusted second channel before acting.</li>
+      <li>Staff will be able to <strong>describe</strong> how and when to report a suspected AI-enabled social engineering attempt.</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <h2>Suggested session plan <span class="timebox">60 min</span></h2>
+    <table class="agenda">
+      <thead><tr><th>Time</th><th>Activity</th><th>Facilitator move</th></tr></thead>
+      <tbody>
+        <tr><td>0–8</td><td>Lead-In discussion</td><td>Surface how staff currently decide a request is “really” from someone.</td></tr>
+        <tr><td>8–23</td><td>e-Learning (individual)</td><td>Circulate. Note which choices people pick first at the two decision points.</td></tr>
+        <tr><td>23–30</td><td>Post-Discussion</td><td>Connect Dana’s story to real requests in this building.</td></tr>
+        <tr><td>30–35</td><td>Important Learning Moment</td><td>Share the district’s reporting contacts and “always verify” list.</td></tr>
+        <tr><td>35–55</td><td>Application of Learning (choose a tier)</td><td>Tier I for most groups; Tier II for experienced teams.</td></tr>
+        <tr><td>55–60</td><td>Wrap-up and exit ticket</td><td>“One request I will always verify, and the channel I’ll use.”</td></tr>
+      </tbody>
+    </table>
+    <p class="small muted">Short on time? Run the e-learning and the Important Learning Moment (about 20 minutes), and assign Tier I as a team-meeting follow-up.</p>
+  </div>
+
+  <div class="section">
+    <h2>Lead-In <span class="timebox">8 min</span></h2>
+    <p><strong>Discussion Topic:</strong> The purpose of this discussion is to conclude, as a staff, that <em>seeing and hearing is no longer believing</em>. A familiar voice, face or writing style can be faked, so trust has to come from process.</p>
+    <ul class="tight">
+      <li>Think of the last urgent request you got from a leader by email, text or phone. How did you know it was really them?</li>
+      <li>What public information about our school and staff could someone use to sound like an insider? <span class="muted">(Look for: website staff pages, welcome videos, board meeting recordings, social media posts, newsletters.)</span></li>
+      <li>If you got a voicemail in the principal’s voice asking for something unusual, what would you do?</li>
+    </ul>
+    <div class="callout navy"><p><strong>Facilitator note:</strong> Most groups will say “I’d recognize their voice” or “I know how they write.” Don’t correct it yet; the e-learning will. Come back to it in the Post-Discussion.</p></div>
+    <details><summary>Optional: a short AI voice demonstration (read before using)</summary><div class="body">
+      <p>A 20-second demonstration lands the point quickly, but only do it responsibly:</p>
+      <ul class="tight">
+        <li>Use a voice that has given <strong>written consent</strong> (for example, the facilitator’s own), or a publicly available news clip about voice cloning.</li>
+        <li>Never clone a colleague, student or parent without consent, even as a joke.</li>
+        <li>Follow district policy on AI tools, and don’t upload any student or staff data to them.</li>
+      </ul>
+    </div></details>
+  </div>
+
+  <div class="section">
+    <h2>e-Learning Course: CyberBOT 2.0: The Mastermind Upgrade <span class="timebox">12–15 min</span></h2>
+    <p>The Masterminds give CyberBOT a new AI toolkit. Staff follow Dana Ruiz, a middle school registrar, through one Friday afternoon. CyberBOT researches the school from public sources, sends a polished email “from” the principal, then calls with a cloned voice. Staff make two decisions, compare two endings, learn the <strong>PAUSE</strong> method, sort “proof vs. red flag” and complete a five-question knowledge check (pass = 4 of 5).</p>
+    <table>
+      <thead><tr><th>Story arc element</th><th>What happens in the course</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Setting</strong></td><td>Laurel Ridge Middle School, the Friday before winter break, 3:40 PM.</td></tr>
+        <tr><td><strong>Characters</strong></td><td>Dana Ruiz (registrar), Marcus Okafor (principal), Priya Shah (district IT security), CyberBOT 2.0 and the Masterminds.</td></tr>
+        <tr><td><strong>Problem (Cyber Threat)</strong></td><td>AI-assisted research of public sources → a flawless email from a lookalike domain asking for the student roster. <em>Decision 1.</em></td></tr>
+        <tr><td><strong>Climax</strong></td><td>A phone call in the principal’s cloned voice, with spoofed caller ID, pushing the deadline. <em>Decision 2.</em></td></tr>
+        <tr><td><strong>Consequences</strong></td><td>Two endings: a data breach that leads to AI phishing of families, or a blocked attack and a district-wide warning. Plus two real cases.</td></tr>
+        <tr><td><strong>Lessons Learned</strong></td><td>“Verify the request, not the voice.” The PAUSE method, a sorting activity and a knowledge check.</td></tr>
+        <tr><td><strong>Your Story</strong></td><td>Three reflection questions about the learner’s own role, used in Tier I.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2>Post-Discussion <span class="timebox">7 min</span></h2>
+    <ul class="tight">
+      <li>Go back to the Lead-In: is “I’d recognize the voice” still a good test? What would you use instead?</li>
+      <li>Which requests in <em>our</em> building would CyberBOT most likely fake? Who would it target?</li>
+      <li>Which of our processes already have a verification step built in, and which ones rely on “it sounded like them”?</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <h2>Important Learning Moment: Verify, then trust <span class="timebox">5 min</span></h2>
+    <p>All staff should leave knowing the answers below. <strong>Fill this in with your district’s details before the session.</strong></p>
+    <table>
+      <tr><th scope="row" style="width:38%">Who do staff report suspected social engineering to?</th><td><span class="fill">&nbsp;</span></td></tr>
+      <tr><th scope="row">How? (Report Phish button, help desk phone, ticket)</th><td><span class="fill">&nbsp;</span></td></tr>
+      <tr><th scope="row">Where do official callback numbers live?</th><td><span class="fill">&nbsp;</span></td></tr>
+      <tr><th scope="row">When should staff report? <span class="muted">(Suggested: always, even if they didn’t fall for it)</span></th><td><span class="fill">&nbsp;</span></td></tr>
+      <tr><th scope="row">Does the team use a verbal code word for money or data requests?</th><td><span class="fill">&nbsp;</span></td></tr>
+    </table>
+    <h3>Requests that always need second-channel verification</h3>
+    <div class="grid g3">
+      <div class="card top-accent"><h3>Data</h3><p>Exports of student or staff records, rosters, transcripts, or anything covered by FERPA.</p></div>
+      <div class="card top-accent"><h3>Money</h3><p>Direct-deposit changes, vendor banking changes, wire transfers, gift cards, “urgent” invoices.</p></div>
+      <div class="card top-accent"><h3>Access</h3><p>Password or MFA resets, new accounts, granting system access, sharing verification codes.</p></div>
+    </div>
+    <div class="callout good"><p><strong>Remember PAUSE:</strong> <strong>P</strong>ressure check · <strong>A</strong>sk: is this normal? · <strong>U</strong>se a second channel · <strong>S</strong>tick to the process · <strong>E</strong>scalate &amp; report.</p></div>
+  </div>
+
+  <div class="section">
+    <h2>Application of Learning</h2>
+
+    <h3 style="margin-top:20px">Tier I: Write the story <span class="timebox">20 min</span></h3>
+    <ul class="tight">
+      <li>In groups of 3–4, use the <a href="story-arc-worksheet.html">Story Arc worksheet</a> to write an AI-era social engineering story set in <em>our</em> school. Choose a real role from the group (attendance clerk, coach, bookkeeper, counselor) as the target.</li>
+      <li>Each story must include at least one AI technique (AI-written message, voice clone, deepfake video, chatbot) and the public sources the attacker used.</li>
+      <li>Share out. The other groups identify the exact moment where a PAUSE would have broken the attack chain.</li>
+      <li>Collect the stories: they make excellent, locally relevant examples for next year’s training.</li>
+    </ul>
+
+    <h3 style="margin-top:24px">Tier II: Verification tabletop <span class="timebox">20 min</span></h3>
+    <p>Read each inject aloud. Groups have two minutes to decide: <em>What’s the red flag? What’s our trusted second channel? Who do we report to?</em></p>
+    <div class="grid g2">
+      <div class="card inject"><p class="eyebrow">Inject 1 · Text message</p><p>The “superintendent” texts from an unknown number: “In meetings all day. Need 10 gift cards for staff appreciation by noon, I’ll reimburse you. Send the codes here.”</p></div>
+      <div class="card inject"><p class="eyebrow">Inject 2 · Voicemail</p><p>A voicemail in a parent’s voice asks the front office to release their child early today to an “uncle” who will be at the door in 20 minutes.</p></div>
+      <div class="card inject"><p class="eyebrow">Inject 3 · Chatbot link</p><p>An email from “District IT” says accounts expire over break. A friendly AI chat assistant at the link asks you to “re-verify” by entering your password and the MFA code you’re about to receive.</p></div>
+      <div class="card inject"><p class="eyebrow">Inject 4 · Video call</p><p>The CFO of the bus contractor joins a short video call, camera on, asking the business office to update their bank details before the next invoice is paid.</p></div>
+    </div>
+    <details><summary>Facilitator answer notes for the injects</summary><div class="body">
+      <ol class="tight">
+        <li><strong>Gift cards:</strong> urgency, unknown number, gift cards (never a normal payment method). Verify by calling the superintendent’s office from the directory. Report to IT.</li>
+        <li><strong>Early release:</strong> a student-safety issue. Follow the release policy (authorized pickup list, photo ID) no matter how real the voice sounds. Call the guardian back on the number in the student information system.</li>
+        <li><strong>Chatbot:</strong> no legitimate IT team asks for your password or MFA code. Don’t enter anything; report the email. A chatbot that sounds helpful is still the attacker.</li>
+        <li><strong>Video call:</strong> banking changes always need verification with a known contact through a separate channel, plus the business office’s approval process. A face on video is not proof (see the Arup case).</li>
+      </ol>
+    </div></details>
+    <p style="margin-top:14px">Extension: each department drafts a one-page <strong>verification protocol</strong>: its top three risky requests, the trusted channel for each, and who to report to.</p>
+
+    <h3 style="margin-top:24px">Tier III: Practice it for real</h3>
+    <ul class="tight">
+      <li>With district leadership and IT approval, run an AI-enhanced phishing or vishing simulation through an approved platform, such as the phishing platform referenced in the <em>Workplace Security</em> unit.</li>
+      <li><strong>Ground rules:</strong> written approval first; informed consent from anyone whose voice or likeness is used; no real student data; share aggregate results only, never individual names; recognize and thank the people who report.</li>
+      <li>Set up team <strong>code words</strong> for money and data requests (an FBI-recommended practice), and review them each semester.</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <h2>Answer key (e-learning)</h2>
+    <table>
+      <thead><tr><th>Item</th><th>Best answer</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Decision 1: the email</td><td class="key-ans">C · Pause and verify with the directory number</td><td>Unusual request, sensitive data, deadline, secrecy, lookalike domain. Replying (B) goes back to the attacker.</td></tr>
+        <tr><td>Decision 2: the call</td><td class="key-ans">C · “I’ll call you right back,” then call the known number</td><td>Voice and caller ID can both be faked. A personal question (B) helps a little but keeps you on the attacker’s call.</td></tr>
+        <tr><td>Sort: not proof</td><td class="key-ans">Perfect writing · familiar voice · caller ID · mentions a real event</td><td>All of these can be produced or faked from public information.</td></tr>
+        <tr><td>Sort: red flags</td><td class="key-ans">Secrecy · deadline · new link for sensitive data · skip the approval</td><td>Pressure and process-bypass are the tells that AI can’t remove.</td></tr>
+        <tr><td>Knowledge check</td><td class="key-ans">1 b · 2 c · 3 a · 4 b · 5 c</td><td>Pass mark: 4 of 5.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2>Measuring success</h2>
+    <table>
+      <thead><tr><th>Level</th><th>What to measure</th><th>How</th></tr></thead>
+      <tbody>
+        <tr><td><strong>1 · Reaction</strong></td><td>Was it relevant and worth the time?</td><td>Two-question exit poll</td></tr>
+        <tr><td><strong>2 · Learning</strong></td><td>Can staff spot red flags and pick the right verification step?</td><td>Knowledge check (≥ 4/5), decision choices, Tier I story quality</td></tr>
+        <tr><td><strong>3 · Behavior</strong></td><td>Do staff verify and report on the job?</td><td>Suspicious-message reports to IT at 30/60/90 days; simulation report rate vs. click rate</td></tr>
+        <tr><td><strong>4 · Results</strong></td><td>Fewer successful attacks</td><td>Incidents involving data release or payment fraud, year over year</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2>Sources for facilitators</h2>
+    <p class="small muted">Checked 2026-12-08. Re-check before each delivery; cases and guidance change.</p>
+    <ul class="tight">
+      <li>FBI Internet Crime Complaint Center, <em>Criminals Use Generative Artificial Intelligence to Facilitate Financial Fraud</em>, PSA I-120324-PSA, December 3, 2024: <span class="mono">ic3.gov/PSA/2024/PSA241203</span></li>
+      <li>Fortune, “Arup revealed as victim of $25 million deepfake scam,” May 17, 2024: <span class="mono">fortune.com/europe/2024/05/17/arup-deepfake-fraud-scam-victim-hong-kong-25-million-cfo/</span></li>
+      <li>CBS News Baltimore, coverage of the Pikesville High School AI audio case and plea deal (2024–2025): <span class="mono">cbsnews.com/baltimore/news/maryland-pikesville-principal-ai-voice-impersonation-trial</span></li>
+      <li>Education Week, “Deepfakes Expose Public School Employees to New Threats,” May 2024: <span class="mono">edweek.org/technology/deepfakes-expose-public-school-employees-to-new-threats/2024/05</span></li>
+    </ul>
+  </div>
+
+  <p class="foot">Work sample by Matthew Grote, prepared for Optiv. Written to extend the CyberBOT Security Awareness curriculum’s staff units; not an official Optiv product. All story people, schools and domains are fictional.</p>
+</main>
+</body>
+</html>
