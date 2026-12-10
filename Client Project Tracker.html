@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Client Project Tracker · Cyber Education</title>
+<style>
+:root {
+  --navy: #13233A; --navy-2: #1C3150; --navy-line: #2C4466;
+  --bg: #F6F4EF; --paper: #FFFDF8; --ink: #13233A; --soft: #4A5568; --soft-dark: #C9D3E0;
+  --accent: #E9A23B; --accent-ink: #9A5410; --accent-wash: #FBEBD0;
+  --good: #1F6E46; --good-wash: #E2F1E8; --warn: #8A5A00; --warn-wash: #FDF0D5; --bad: #A8322F; --bad-wash: #F8E3E1;
+  --line: #E2DDD2; --focus: #2563EB; --radius: 10px;
+  --shadow: 0 1px 2px rgba(19,35,58,.06), 0 6px 18px rgba(19,35,58,.06);
+}
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.5; }
+h1, h2, h3 { line-height: 1.2; margin: 0 0 .5em; }
+h2 { font-size: 1.5rem; } h3 { font-size: 1.1rem; }
+p { margin: 0 0 .8em; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+/* Header */
+.top { background: var(--navy); color: var(--paper); }
+.top .in { max-width: 1320px; margin: 0 auto; padding: 16px 24px 0; }
+.brandrow { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.brand { font-size: 1.25rem; font-weight: 800; }
+.brand span { color: var(--accent); }
+.sub { color: var(--soft-dark); font-size: .88rem; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.tabs { display: flex; gap: 4px; margin-top: 14px; flex-wrap: wrap; }
+.tabs button { font: inherit; font-weight: 600; background: transparent; color: var(--soft-dark); border: none; padding: 10px 16px; border-radius: 8px 8px 0 0; cursor: pointer; }
+.tabs button:hover { color: var(--paper); }
+.tabs button[aria-current="page"] { background: var(--bg); color: var(--navy); }
+
+main { max-width: 1320px; margin: 0 auto; padding: 24px 24px 64px; }
+
+/* Buttons */
+.btn { font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; border-radius: 8px; padding: 8px 14px; border: 2px solid var(--navy); background: var(--paper); color: var(--navy); display: inline-flex; gap: 6px; align-items: center; text-decoration: none; }
+.btn:hover { background: #EDEFF3; }
+.btn.primary { background: var(--navy); color: var(--paper); }
+.btn.primary:hover { background: var(--navy-2); }
+.btn.accent { background: var(--accent); border-color: var(--accent); color: var(--navy); }
+.btn.ghost { border-color: var(--navy-line); background: transparent; color: var(--paper); }
+.btn.ghost:hover { background: var(--navy-2); }
+.btn.danger { border-color: var(--bad); color: var(--bad); }
+.btn.small { padding: 4px 10px; font-size: .82rem; }
+.linkbtn { font: inherit; background: none; border: none; color: var(--navy); font-weight: 700; cursor: pointer; padding: 0; text-align: left; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 2px; }
+
+/* Cards and KPIs */
+.kpis { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 14px; margin-bottom: 22px; }
+@media (max-width: 1000px) { .kpis { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+@media (max-width: 600px) { .kpis { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+.kpi { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); }
+.kpi .n { font-size: 1.9rem; font-weight: 800; line-height: 1.1; }
+.kpi .l { font-size: .82rem; color: var(--soft); }
+.kpi.warn { border-top: 5px solid var(--accent); } .kpi.bad { border-top: 5px solid var(--bad); } .kpi.ok { border-top: 5px solid var(--good); } .kpi.navy { border-top: 5px solid var(--navy); }
+.panel { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 22px; }
+.panel h2 { font-size: 1.15rem; }
+.headrow { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.headrow h2 { margin: 0; }
+.muted { color: var(--soft); } .small { font-size: .85rem; }
+
+/* Pills */
+.pill { display: inline-block; font-size: .76rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+.h-on-track { background: var(--good-wash); color: var(--good); }
+.h-at-risk { background: var(--warn-wash); color: var(--warn); }
+.h-blocked { background: var(--bad-wash); color: var(--bad); }
+.s-approved { background: var(--good-wash); color: var(--good); }
+.s-in-review { background: #E3E9F7; color: #1E3A8A; }
+.s-in-progress { background: var(--accent-wash); color: var(--accent-ink); }
+.s-not-started { background: #EEF1F5; color: var(--soft); }
+.s-blocked { background: var(--bad-wash); color: var(--bad); }
+.overdue { color: var(--bad); font-weight: 700; }
+.soon { color: var(--warn); font-weight: 700; }
+
+/* Board */
+.board { display: grid; grid-template-columns: repeat(6, minmax(168px, 1fr)); gap: 10px; overflow-x: auto; padding-bottom: 6px; }
+.col { background: #ECE8DF; border-radius: var(--radius); padding: 10px; min-height: 160px; }
+.col h3 { font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; color: var(--soft); display: flex; justify-content: space-between; margin: 2px 4px 10px; }
+.ccard { display: block; width: 100%; text-align: left; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-left: 5px solid var(--good); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; cursor: pointer; box-shadow: var(--shadow); }
+.ccard:hover { border-color: var(--navy); }
+.ccard.at-risk { border-left-color: var(--accent); } .ccard.blocked { border-left-color: var(--bad); }
+.ccard .cn { font-weight: 800; }
+.ccard .cp { font-size: .85rem; color: var(--soft); margin: 2px 0 6px; }
+.ccard .nx { font-size: .82rem; margin-top: 6px; }
+.meter { height: 6px; background: #E5E1D8; border-radius: 99px; overflow: hidden; margin-top: 8px; }
+.meter > div { height: 100%; background: var(--navy); }
+.meter.full > div { background: var(--good); }
+.offboard { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.offboard .ccard { width: auto; min-width: 240px; margin: 0; }
+
+/* Tables */
+.tablewrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: #EEF1F5; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--soft); white-space: nowrap; }
+th button { font: inherit; background: none; border: none; color: inherit; cursor: pointer; padding: 0; text-transform: inherit; letter-spacing: inherit; font-weight: 700; }
+tr:hover td { background: #FBFAF6; }
+.filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+input[type="search"], .filters select { font: inherit; padding: 8px 10px; border: 1px solid #C9C3B6; border-radius: 8px; background: #fff; min-width: 220px; }
+
+/* Detail */
+.detail { display: grid; grid-template-columns: 250px 1fr; gap: 22px; align-items: start; }
+@media (max-width: 900px) { .detail { grid-template-columns: 1fr; } }
+.secnav { position: sticky; top: 12px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; box-shadow: var(--shadow); }
+.secnav button { width: 100%; font: inherit; text-align: left; background: none; border: none; border-radius: 8px; padding: 10px 12px; cursor: pointer; color: var(--ink); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.secnav button:hover { background: #F1F3F6; }
+.secnav button[aria-current="true"] { background: var(--navy); color: var(--paper); }
+.secnav .badge { font-size: .74rem; font-weight: 800; padding: 1px 8px; border-radius: 99px; background: #EEF1F5; color: var(--soft); }
+.secnav button[aria-current="true"] .badge { background: var(--navy-2); color: var(--accent); }
+.secnav .badge.done { background: var(--good-wash); color: var(--good); }
+.dhead { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 16px; }
+.dhead h2 { margin: 0 0 4px; font-size: 1.7rem; }
+.form { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px 18px; }
+@media (max-width: 700px) { .form { grid-template-columns: 1fr; } }
+.field { display: flex; flex-direction: column; }
+.field.wide, fieldset.wide { grid-column: 1 / -1; }
+.field label, fieldset legend { font-weight: 700; font-size: .92rem; margin-bottom: 3px; }
+.q { font-size: .82rem; color: var(--soft); margin: 0 0 6px; }
+.req { color: var(--bad); margin-left: 3px; }
+input[type="text"], input[type="number"], input[type="date"], input[type="email"], select, textarea { font: inherit; padding: 8px 10px; border: 1px solid #C9C3B6; border-radius: 8px; background: #fff; color: var(--ink); width: 100%; }
+textarea { resize: vertical; }
+fieldset { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px 12px; margin: 0; background: #FDFCF8; }
+.checks { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.checks label { font-weight: 400; display: flex; gap: 6px; align-items: center; font-size: .92rem; }
+.subhead { grid-column: 1 / -1; margin: 10px 0 0; padding-top: 10px; border-top: 2px solid var(--accent); font-size: 1rem; }
+.tip { grid-column: 1 / -1; background: var(--accent-wash); border-left: 5px solid var(--accent); padding: 10px 14px; border-radius: 0 8px 8px 0; font-size: .9rem; }
+.rows td input, .rows td select { padding: 6px 8px; font-size: .9rem; }
+.rows td { padding: 6px; }
+.logitem { border-left: 3px solid var(--accent); padding: 4px 0 4px 12px; margin-bottom: 10px; }
+.logitem .d { font-size: .8rem; color: var(--soft); font-weight: 700; }
+.empty { text-align: center; padding: 50px 20px; }
+.empty h2 { margin-bottom: 8px; }
+
+/* Guide */
+.guide section { break-inside: avoid; }
+.guide ol li { margin-bottom: 6px; }
+.guide .gtip { font-size: .88rem; color: var(--soft); }
+
+#toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--navy); color: var(--paper); padding: 10px 18px; border-radius: 8px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 20; }
+#toast.show { opacity: 1; }
+.foot { margin-top: 30px; font-size: .8rem; color: var(--soft); border-top: 1px solid var(--line); padding-top: 14px; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media print {
+  .top .actions, .tabs, .secnav, .noprint, #toast { display: none !important; }
+  .top { background: #fff; color: var(--ink); } .sub { color: var(--soft); }
+  body { background: #fff; } main { padding: 0; }
+  .detail { grid-template-columns: 1fr; }
+  .panel, .kpi, .ccard { box-shadow: none; break-inside: avoid; }
+  .board { grid-template-columns: repeat(3, 1fr); overflow: visible; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="in">
+    <div class="brandrow">
+      <div>
+        <div class="brand">Client Project <span>Tracker</span></div>
+        <div class="sub">Cyber education engagements · intake → needs analysis (ADDIE) → delivery → sign-off</div>
+      </div>
+      <div class="actions">
+        <button class="btn accent" data-act="new">+ New client</button>
+        <button class="btn ghost" data-act="xlsx">Export Excel</button>
+        <button class="btn ghost" data-act="csv">Export CSV</button>
+        <button class="btn ghost" data-act="backup">Backup</button>
+        <button class="btn ghost" data-act="restore">Restore</button>
+        <button class="btn ghost" data-act="examples">Load examples</button>
+        <button class="btn ghost" data-act="clear">Clear all</button>
+      </div>
+    </div>
+    <nav class="tabs" aria-label="Views">
+      <button data-tab="dashboard">Dashboard</button>
+      <button data-tab="clients">Clients</button>
+      <button data-tab="deliverables">Deliverables</button>
+      <button data-tab="guide">Discovery guide</button>
+    </nav>
+  </div>
+</header>
+<main id="app" tabindex="-1"></main>
+<input type="file" id="restoreFile" accept=".json,application/json" hidden>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+"use strict";
+
+/* ---------- Reference lists ---------- */
+var STORE = "cpt-v1";
+var PHASES = ["Intake", "Analysis", "Design", "Development", "Implementation", "Evaluation", "Complete", "On hold"];
+var BOARD_PHASES = PHASES.slice(0, 6);
+var HEALTH = ["On track", "At risk", "Blocked"];
+var INDUSTRIES = ["Education (K–12)", "Higher education", "Healthcare", "Financial services", "Insurance", "Retail", "Manufacturing", "Transportation & logistics", "Energy & utilities", "Technology", "Defense / government contractor", "Public sector / government", "Nonprofit", "Other"];
+var TYPES = ["Security awareness e-learning", "Phishing / vishing simulation program", "Role-based security training", "Curriculum / academy", "Microlearning series", "Video / vignette series", "Tabletop exercise program", "Compliance training refresh", "Other"];
+var MODALITIES = ["Self-paced e-learning", "Instructor-led (virtual)", "Instructor-led (in person)", "Microlearning / mobile", "Video / vignettes", "Phishing / vishing simulation", "Tabletop exercise", "Job aids / posters"];
+var COMPLIANCE = ["HIPAA", "PCI DSS", "GLBA", "SOX", "FERPA", "CMMC", "NIST 800-171", "NIST CSF", "ISO 27001", "SOC 2", "GDPR", "CJIS", "State privacy / breach law", "Cyber insurance requirement", "None / not sure"];
+var CAUSES = ["Knowledge (don’t know)", "Skills (can’t do yet)", "Motivation (don’t see why)", "Environment (tools, process, time)", "Unclear: needs more analysis"];
+var ROLES = ["Executive sponsor", "Project lead", "Subject-matter expert", "LMS / platform admin", "Approver (legal / compliance)", "Communications / brand", "Other"];
+var D_TYPES = ["Document", "Storyboard", "Build", "Review", "Session", "Launch", "Report"];
+var D_STATUS = ["Not started", "In progress", "In review", "Approved", "Blocked"];
+var TEMPLATE = [["Kickoff meeting notes", "Document"], ["Needs analysis report", "Document"], ["Design document", "Document"], ["Storyboard / script", "Storyboard"], ["Alpha build", "Build"], ["SME review", "Review"], ["Beta build", "Build"], ["Accessibility check (WCAG)", "Review"], ["Client sign-off", "Review"], ["LMS launch", "Launch"], ["Evaluation report (Kirkpatrick L1–L3)", "Report"]];
+
+/* ---------- Section and field schema (drives the forms, completeness and the discovery guide) ---------- */
+var SECTIONS = [
+  { id: "client", title: "Client & stakeholders", tip: "Goal of the first call: who they are, who decides, who knows the content, and who runs the LMS.", fields: [
+    { p: "name", l: "Client organization", t: "text", req: 1, q: "What name should we use for the organization and the project?" },
+    { p: "industry", l: "Industry", t: "select", o: INDUSTRIES, req: 1, q: "Which industry, and which regulators or auditors do you answer to?" },
+    { p: "size", l: "Employees (approx.)", t: "text", q: "Roughly how many employees and contractors?" },
+    { p: "hq", l: "Headquarters / main locations", t: "text", q: "Where are your people located?" },
+    { p: "timezone", l: "Primary time zone", t: "select", o: ["Eastern", "Central", "Mountain", "Pacific", "Alaska / Hawaii", "Outside US / multiple"] },
+    { p: "website", l: "Website", t: "text" }
+  ], contacts: true },
+  { id: "project", title: "Project scope", tip: "Pin down what they’re buying: the type of training, who takes it, the platform it must run on, and the date it has to be live.", fields: [
+    { p: "project.title", l: "Project name", t: "text", req: 1, wide: 1 },
+    { p: "project.type", l: "Project type", t: "select", o: TYPES, req: 1, q: "What are you hoping we’ll build or run?" },
+    { p: "project.priority", l: "Priority", t: "select", o: ["High", "Medium", "Low"] },
+    { p: "project.modality", l: "Delivery modality", t: "multi", o: MODALITIES, wide: 1, q: "How will people take it: on their own, live, on mobile, through simulations?" },
+    { p: "project.audience", l: "Target audience", t: "textarea", req: 1, q: "Who must take this training? Roles, departments, contractors, executives?" },
+    { p: "project.learners", l: "Number of learners", t: "number", req: 1 },
+    { p: "project.locations", l: "Locations / shifts", t: "text", q: "Any frontline, shift or field workers without desks?" },
+    { p: "project.languages", l: "Languages", t: "text" },
+    { p: "project.compliance", l: "Compliance drivers", t: "multi", o: COMPLIANCE, req: 1, wide: 1, q: "Which regulations, audits, contracts or insurance requirements does this training need to satisfy?" },
+    { p: "project.lms", l: "LMS / platform", t: "text", req: 1, q: "Where will it live? Who administers it?" },
+    { p: "project.standard", l: "Tracking standard", t: "select", o: ["SCORM 1.2", "SCORM 2004", "xAPI", "cmi5", "AICC", "None / unknown"] },
+    { p: "project.sso", l: "SSO for learners?", t: "select", o: ["Yes", "No", "Unknown"] },
+    { p: "project.accessibility", l: "Accessibility standard", t: "select", o: ["WCAG 2.1 AA", "WCAG 2.2 AA", "Section 508", "Other / unknown"] },
+    { p: "project.brand", l: "Brand / style requirements", t: "textarea", q: "Brand guide, templates, characters, tone, anything we must avoid?" },
+    { p: "project.budget", l: "Budget range", t: "select", o: ["Under $25K", "$25–50K", "$50–100K", "$100–250K", "$250K+", "Not shared"] },
+    { p: "project.start", l: "Start date", t: "date" },
+    { p: "project.launch", l: "Target launch date", t: "date", req: 1, q: "When must it be live, and what drives that date (audit, renewal, event)?" }
+  ] },
+  { id: "needs", title: "Needs analysis (ADDIE)", tip: "Training fixes knowledge and skill gaps. If the cause is motivation or environment (tools, process, time), flag it for the client: training alone won’t close it.", fields: [
+    { p: "needs.problem", l: "Business problem / trigger", t: "textarea", req: 1, wide: 1, q: "What happened, or what’s required, that made you reach out now? (incident, audit finding, new regulation, insurer, merger)" },
+    { p: "needs.current", l: "Current performance (baseline)", t: "textarea", req: 1, q: "What are people doing today? Any data: phish click and report rates, incidents, audit findings, completion rates?" },
+    { p: "needs.desired", l: "Desired performance", t: "textarea", req: 1, q: "What should people do differently afterward? What number would tell you it worked?" },
+    { p: "needs.causes", l: "Likely causes of the gap", t: "multi", o: CAUSES, req: 1, wide: 1 },
+    { p: "needs.learners", l: "Learner analysis", t: "textarea", q: "Roles, prior knowledge, tech comfort, time available, attitudes toward security training?" },
+    { p: "needs.prior", l: "Prior training", t: "textarea", q: "What have they had before? What worked, what didn’t, what did people complain about?" },
+    { p: "needs.objectives", l: "Draft learning objectives (one per line)", t: "textarea", req: 1, wide: 1, rows: 4, q: "Use measurable verbs: identify, verify, report, configure, demonstrate…" },
+    { sub: "Success metrics (Kirkpatrick)" },
+    { p: "needs.l1", l: "Level 1 · Reaction", t: "text", q: "How will we know learners found it relevant?" },
+    { p: "needs.l2", l: "Level 2 · Learning", t: "text", q: "Knowledge checks, scenarios, practical tests?" },
+    { p: "needs.l3", l: "Level 3 · Behavior", t: "text", req: 1, q: "What on-the-job behavior will we measure, and from what data source?" },
+    { p: "needs.l4", l: "Level 4 · Results", t: "text", q: "Which business result should move? (incidents, losses, audit findings)" },
+    { p: "needs.constraints", l: "Constraints & risks", t: "textarea", q: "SME availability, legal review, union or works-council rules, blackout dates, budget?" },
+    { p: "needs.assets", l: "Existing content & assets", t: "textarea", q: "Policies, past courses, incident write-ups, brand assets we can reuse?" }
+  ] },
+  { id: "status", title: "Status", tip: "Keep one clear next step with a date for every client. That’s what the dashboard sorts on.", fields: [
+    { p: "status.phase", l: "ADDIE phase", t: "select", o: PHASES, req: 1 },
+    { p: "status.health", l: "Health", t: "select", o: HEALTH, req: 1 },
+    { p: "status.owner", l: "Owner", t: "text", req: 1 },
+    { p: "status.lastContact", l: "Last client contact", t: "date" },
+    { p: "status.next", l: "Next step", t: "text", req: 1, wide: 1 },
+    { p: "status.nextDue", l: "Next step due", t: "date" },
+    { p: "status.risk", l: "Risks / blockers", t: "text" }
+  ] },
+  { id: "deliverables", title: "Deliverables & sign-offs" },
+  { id: "log", title: "Activity log" }
+];
+var ALL_FIELDS = [];
+SECTIONS.forEach(function (s) { (s.fields || []).forEach(function (f) { if (f.p) { f.s = s.id; ALL_FIELDS.push(f); } }); });
+
+/* ---------- Helpers ---------- */
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function getP(o, p) { return p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+function setP(o, p, v) { var ks = p.split("."), a = o; for (var i = 0; i < ks.length - 1; i++) { if (a[ks[i]] == null || typeof a[ks[i]] !== "object") a[ks[i]] = {}; a = a[ks[i]]; } a[ks[ks.length - 1]] = v; }
+function filled(v) { return Array.isArray(v) ? v.length > 0 : v != null && String(v).trim() !== ""; }
+function uid() { return Math.random().toString(36).slice(2, 10); }
+function iso(d) { var m = d.getMonth() + 1, day = d.getDate(); return d.getFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (day < 10 ? "0" : "") + day; }
+function today() { return iso(new Date()); }
+function rel(n) { var d = new Date(); d.setDate(d.getDate() + n); return iso(d); }
+function daysUntil(s) { if (!s) return null; var a = new Date(s + "T00:00:00"), b = new Date(today() + "T00:00:00"); return Math.round((a - b) / 86400000); }
+function fmt(s) { if (!s) return ""; var d = new Date(s + "T00:00:00"); return isNaN(d) ? s : d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }); }
+function dueHTML(s, done) {
+  if (!s) return '<span class="muted">—</span>';
+  var n = daysUntil(s);
+  if (done || n === null) return esc(fmt(s));
+  if (n < 0) return '<span class="overdue">' + esc(fmt(s)) + " · " + (-n) + "d overdue</span>";
+  if (n <= 7) return '<span class="soon">' + esc(fmt(s)) + (n === 0 ? " · today" : " · in " + n + "d") + "</span>";
+  return esc(fmt(s));
+}
+function slug(s) { return String(s || "").toLowerCase().replace(/[^a-z]+/g, "-"); }
+function healthPill(h) { return h ? '<span class="pill h-' + slug(h) + '">' + esc(h) + "</span>" : ""; }
+function statusPill(s) { return '<span class="pill s-' + slug(s) + '">' + esc(s || "Not started") + "</span>"; }
+var toastTimer;
+function toast(msg) { var t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2600); }
+
+/* ---------- Data ---------- */
+function blankClient() {
+  return { id: uid(), name: "", industry: "", size: "", hq: "", timezone: "", website: "",
+    contacts: [{ role: "Executive sponsor", name: "", title: "", email: "", phone: "" }],
+    project: { modality: [], compliance: [] }, needs: { causes: [] },
+    status: { phase: "Intake", health: "On track", owner: "" }, deliverables: [], log: [] };
+}
+function normalize(c) {
+  var b = blankClient();
+  for (var k in b) if (c[k] == null) c[k] = b[k];
+  if (!Array.isArray(c.contacts)) c.contacts = [];
+  if (!Array.isArray(c.deliverables)) c.deliverables = [];
+  if (!Array.isArray(c.log)) c.log = [];
+  c.project = c.project || {}; c.needs = c.needs || {}; c.status = c.status || {};
+  if (!Array.isArray(c.project.modality)) c.project.modality = [];
+  if (!Array.isArray(c.project.compliance)) c.project.compliance = [];
+  if (!Array.isArray(c.needs.causes)) c.needs.causes = [];
+  c.deliverables.forEach(function (d) { if (!d.id) d.id = uid(); });
+  return c;
+}
+function load() { try { var d = JSON.parse(localStorage.getItem(STORE)); if (d && Array.isArray(d.clients)) { d.clients.forEach(normalize); return d; } } catch (e) {} return { clients: [] }; }
+var db = load();
+function save() { db.updated = new Date().toISOString(); try { localStorage.setItem(STORE, JSON.stringify(db)); } catch (e) { toast("Couldn’t save in this browser. Use Backup to keep a copy."); } }
+function byId(id) { return db.clients.filter(function (c) { return c.id === id; })[0]; }
+
+/* Completeness: required fields + an executive sponsor + at least one deliverable */
+function reqItems(c) {
+  var items = ALL_FIELDS.filter(function (f) { return f.req; }).map(function (f) { return { s: f.s, ok: filled(getP(c, f.p)) }; });
+  items.push({ s: "client", ok: c.contacts.some(function (x) { return x.role === "Executive sponsor" && filled(x.name); }) });
+  items.push({ s: "deliverables", ok: c.deliverables.length > 0 });
+  return items;
+}
+function pct(c, sid) {
+  var it = reqItems(c).filter(function (i) { return !sid || i.s === sid; });
+  if (!it.length) return null;
+  return Math.round(100 * it.filter(function (i) { return i.ok; }).length / it.length);
+}
+function missing(c) { return ALL_FIELDS.filter(function (f) { return f.req && !filled(getP(c, f.p)); }).map(function (f) { return f.l; }); }
+
+/* ---------- View state ---------- */
+var view = { tab: "dashboard", client: null, section: "client", sort: { k: "name", d: 1 }, q: "", dstat: "open" };
+var app = document.getElementById("app");
+
+function render(focus) {
+  document.querySelectorAll(".tabs button").forEach(function (b) {
+    var on = b.dataset.tab === view.tab && !view.client;
+    if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  });
+  if (view.client && byId(view.client)) app.innerHTML = detailHTML(byId(view.client));
+  else { view.client = null; app.innerHTML = { dashboard: dashHTML, clients: clientsHTML, deliverables: delivHTML, guide: guideHTML }[view.tab](); }
+  if (focus) { app.focus(); window.scrollTo({ top: 0 }); }
+}
+
+function emptyHTML() {
+  return '<div class="panel empty"><h2>No clients yet</h2><p class="muted">Add your first client, or load seven fictional examples to see how it works.</p>' +
+    '<div class="actions" style="justify-content:center"><button class="btn primary" data-act="new">+ New client</button><button class="btn" data-act="examples">Load examples</button></div></div>';
+}
+
+/* ---------- Dashboard ---------- */
+function allDeliverables() {
+  var out = [];
+  db.clients.forEach(function (c) { c.deliverables.forEach(function (d) { out.push({ c: c, d: d }); }); });
+  return out;
+}
+function dashHTML() {
+  if (!db.clients.length) return emptyHTML();
+  var active = db.clients.filter(function (c) { return BOARD_PHASES.indexOf(c.status.phase) > -1; });
+  var risk = db.clients.filter(function (c) { return c.status.health === "At risk" || c.status.health === "Blocked"; });
+  var open = allDeliverables().filter(function (x) { return x.d.status !== "Approved"; });
+  var overdue = open.filter(function (x) { var n = daysUntil(x.d.due); return n !== null && n < 0; });
+  var soon = open.filter(function (x) { var n = daysUntil(x.d.due); return n !== null && n >= 0 && n <= 14; });
+  var avg = Math.round(db.clients.reduce(function (a, c) { return a + pct(c); }, 0) / db.clients.length);
+  var h = '<div class="kpis">' +
+    kpi(db.clients.length, "Clients", "navy") + kpi(active.length, "Active projects", "navy") +
+    kpi(risk.length, "At risk or blocked", risk.length ? "warn" : "ok") +
+    kpi(soon.length, "Deliverables due ≤ 14 days", soon.length ? "warn" : "ok") +
+    kpi(overdue.length, "Overdue deliverables", overdue.length ? "bad" : "ok") +
+    kpi(avg + "%", "Average intake completeness", avg >= 80 ? "ok" : "warn") + "</div>";
+
+  h += '<div class="panel"><div class="headrow"><h2>Project board by ADDIE phase</h2><span class="muted small">Select a card to open the client. Change a phase in the client’s Status section.</span></div><div class="board">';
+  BOARD_PHASES.forEach(function (ph) {
+    var cs = db.clients.filter(function (c) { return c.status.phase === ph; });
+    h += '<div class="col"><h3><span>' + esc(ph) + "</span><span>" + cs.length + "</span></h3>" + cs.map(cardHTML).join("") + "</div>";
+  });
+  h += "</div>";
+  var off = db.clients.filter(function (c) { return BOARD_PHASES.indexOf(c.status.phase) === -1; });
+  if (off.length) h += '<h3 style="margin-top:16px">Complete / on hold</h3><div class="offboard">' + off.map(cardHTML).join("") + "</div>";
+  h += "</div>";
+
+  var steps = db.clients.filter(function (c) { return c.status.next; }).sort(function (a, b) { return (a.status.nextDue || "9999") < (b.status.nextDue || "9999") ? -1 : 1; });
+  h += '<div class="panel"><h2>Next steps (soonest first)</h2><div class="tablewrap"><table><thead><tr><th>Due</th><th>Client</th><th>Next step</th><th>Phase</th><th>Health</th><th>Risk / blocker</th></tr></thead><tbody>' +
+    steps.map(function (c) { return "<tr><td>" + dueHTML(c.status.nextDue) + '</td><td><button class="linkbtn" data-open="' + esc(c.id) + '">' + esc(c.name || "Untitled client") + "</button></td><td>" + esc(c.status.next) + "</td><td>" + esc(c.status.phase) + "</td><td>" + healthPill(c.status.health) + "</td><td>" + esc(c.status.risk || "") + "</td></tr>"; }).join("") +
+    "</tbody></table></div></div>";
+  return h + footHTML();
+}
+function kpi(n, l, cls) { return '<div class="kpi ' + cls + '"><div class="n">' + esc(n) + '</div><div class="l">' + esc(l) + "</div></div>"; }
+function cardHTML(c) {
+  var p = pct(c);
+  return '<button class="ccard ' + slug(c.status.health) + '" data-open="' + esc(c.id) + '"><div class="cn">' + esc(c.name || "Untitled client") + '</div><div class="cp">' + esc(c.project.title || c.project.type || "No project yet") + "</div>" +
+    healthPill(c.status.health) + (c.status.next ? '<div class="nx"><strong>Next:</strong> ' + esc(c.status.next) + "<br>" + dueHTML(c.status.nextDue) + "</div>" : "") +
+    '<div class="meter' + (p === 100 ? " full" : "") + '" title="Intake ' + p + '% complete"><div style="width:' + p + '%"></div></div><div class="small muted">Intake ' + p + "% complete</div></button>";
+}
+function footHTML() {
+  return '<p class="foot">Data is saved only in this browser on this computer. Use <strong>Backup</strong> regularly, and <strong>Export Excel</strong> to share. Example clients are fictional.' + (db.updated ? " Last saved " + esc(new Date(db.updated).toLocaleString()) + "." : "") + "</p>";
+}
+
+/* ---------- Clients table ---------- */
+var CCOLS = [
+  ["name", "Client", function (c) { return c.name; }], ["industry", "Industry", function (c) { return c.industry; }],
+  ["type", "Project type", function (c) { return c.project.type; }], ["phase", "Phase", function (c) { return PHASES.indexOf(c.status.phase); }],
+  ["health", "Health", function (c) { return HEALTH.indexOf(c.status.health); }], ["next", "Next step", function (c) { return c.status.next; }],
+  ["due", "Due", function (c) { return c.status.nextDue || "9999"; }], ["launch", "Launch", function (c) { return c.project.launch || "9999"; }],
+  ["pct", "Intake", function (c) { return pct(c); }]
+];
+function clientsHTML() {
+  if (!db.clients.length) return emptyHTML();
+  var q = view.q.toLowerCase();
+  var col = CCOLS.filter(function (x) { return x[0] === view.sort.k; })[0];
+  function vals(o) { return o == null ? "" : typeof o === "object" ? Object.keys(o).map(function (k) { return vals(o[k]); }).join(" ") : String(o); }
+  var list = db.clients.filter(function (c) { return !q || vals([c.name, c.industry, c.project, c.status]).toLowerCase().indexOf(q) > -1; })
+    .sort(function (a, b) { var x = col[2](a), y = col[2](b); x = x == null ? "" : x; y = y == null ? "" : y; return (x > y ? 1 : x < y ? -1 : 0) * view.sort.d; });
+  var h = '<div class="panel"><div class="headrow"><h2>Clients (' + db.clients.length + ')</h2><div class="filters"><label class="sr-only" for="q">Search clients</label><input type="search" id="q" placeholder="Search clients, projects, steps…" value="' + esc(view.q) + '"></div></div><div class="tablewrap"><table><thead><tr>' +
+    CCOLS.map(function (c) { var on = view.sort.k === c[0]; return '<th aria-sort="' + (on ? (view.sort.d > 0 ? "ascending" : "descending") : "none") + '"><button data-sort="' + c[0] + '">' + esc(c[1]) + (on ? (view.sort.d > 0 ? " ▲" : " ▼") : "") + "</button></th>"; }).join("") + "</tr></thead><tbody>";
+  h += list.map(function (c) {
+    var p = pct(c);
+    return '<tr><td><button class="linkbtn" data-open="' + esc(c.id) + '">' + esc(c.name || "Untitled client") + "</button></td><td>" + esc(c.industry) + "</td><td>" + esc(c.project.type || "") + "</td><td>" + esc(c.status.phase) + "</td><td>" + healthPill(c.status.health) + "</td><td>" + esc(c.status.next || "") + "</td><td>" + dueHTML(c.status.nextDue) + "</td><td>" + esc(fmt(c.project.launch)) + "</td><td>" + p + "%</td></tr>";
+  }).join("") || '<tr><td colspan="9" class="muted">No matches.</td></tr>';
+  return h + "</tbody></table></div></div>" + footHTML();
+}
+
+/* ---------- Deliverables (all clients) ---------- */
+function delivHTML() {
+  if (!db.clients.length) return emptyHTML();
+  var all = allDeliverables().filter(function (x) {
+    if (view.dstat === "open") return x.d.status !== "Approved";
+    if (view.dstat === "overdue") { var n = daysUntil(x.d.due); return x.d.status !== "Approved" && n !== null && n < 0; }
+    if (view.dstat === "review") return x.d.status === "In review";
+    return true;
+  }).sort(function (a, b) { return (a.d.due || "9999") < (b.d.due || "9999") ? -1 : 1; });
+  var h = '<div class="panel"><div class="headrow"><h2>Deliverables & sign-offs</h2><div class="filters"><label for="dstat">Show</label><select id="dstat">' +
+    [["open", "Open (not approved)"], ["overdue", "Overdue"], ["review", "Waiting on client review"], ["all", "All"]].map(function (o) { return '<option value="' + o[0] + '"' + (view.dstat === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") +
+    '</select></div></div><div class="tablewrap"><table><thead><tr><th>Due</th><th>Client</th><th>Deliverable</th><th>Type</th><th>Status</th><th>Reviewer</th><th>Signed off</th></tr></thead><tbody>';
+  h += all.map(function (x) {
+    return "<tr><td>" + dueHTML(x.d.due, x.d.status === "Approved") + '</td><td><button class="linkbtn" data-open="' + esc(x.c.id) + '" data-sec="deliverables">' + esc(x.c.name || "Untitled client") + "</button></td><td>" + esc(x.d.name) + "</td><td>" + esc(x.d.type || "") + "</td><td>" + statusPill(x.d.status) + "</td><td>" + esc(x.d.reviewer || "") + "</td><td>" + esc(fmt(x.d.signoff)) + "</td></tr>";
+  }).join("") || '<tr><td colspan="7" class="muted">Nothing here.</td></tr>';
+  return h + "</tbody></table></div></div>" + footHTML();
+}
+
+/* ---------- Client detail ---------- */
+function detailHTML(c) {
+  var sec = SECTIONS.filter(function (s) { return s.id === view.section; })[0] || SECTIONS[0];
+  var p = pct(c), miss = missing(c);
+  var h = '<div class="dhead"><div><button class="linkbtn noprint" data-back>← All clients</button><h2 id="dName" style="margin-top:8px">' + esc(c.name || "New client") + '</h2><div class="muted"><span id="dProj">' + esc(c.project.title || "Project not named yet") + "</span> · " + esc(c.status.phase || "") + " " + healthPill(c.status.health) + "</div></div>" +
+    '<div style="min-width:240px"><div class="small"><strong>Intake ' + p + "% complete</strong></div>" +
+    '<div class="meter' + (p === 100 ? " full" : "") + '"><div style="width:' + p + '%"></div></div>' +
+    (miss.length ? '<div class="small muted" style="margin-top:6px">Still needed: ' + esc(miss.slice(0, 4).join(", ")) + (miss.length > 4 ? " +" + (miss.length - 4) + " more" : "") + "</div>" : "") +
+    '<div class="actions noprint" style="margin-top:10px"><button class="btn small" data-act="print">Print client brief</button><button class="btn small danger" data-del="' + esc(c.id) + '">Delete client</button></div></div></div>';
+  h += '<div class="detail"><nav class="secnav" aria-label="Client sections">' + SECTIONS.map(function (s, i) {
+    var sp = pct(c, s.id);
+    var badge = s.id === "log" ? c.log.length + "" : s.id === "deliverables" ? c.deliverables.length + "" : sp + "%";
+    return '<button data-sec="' + s.id + '"' + (s.id === sec.id ? ' aria-current="true"' : "") + "><span>" + (i + 1) + ". " + esc(s.title) + '</span><span class="badge' + (sp === 100 && s.fields ? " done" : "") + '" data-badge="' + s.id + '">' + esc(badge) + "</span></button>";
+  }).join("") + '</nav><section class="panel" aria-labelledby="secTitle"><h2 id="secTitle">' + esc(sec.title) + "</h2>";
+  if (sec.fields) {
+    h += '<div class="form">' + (sec.tip ? '<div class="tip">' + esc(sec.tip) + "</div>" : "") + sec.fields.map(function (f) { return f.sub ? '<h3 class="subhead">' + esc(f.sub) + "</h3>" : fieldHTML(c, f); }).join("");
+    if (sec.contacts) h += contactsHTML(c);
+    h += "</div>";
+  } else if (sec.id === "deliverables") h += deliverablesHTML(c);
+  else h += logHTML(c);
+  h += '<p class="small muted" style="margin-top:16px">Fields marked <span class="req">*</span> count toward intake completeness. Changes save automatically.</p></section></div>';
+  return h;
+}
+function fieldHTML(c, f) {
+  var v = getP(c, f.p), id = "f_" + f.p.replace(/\./g, "_");
+  var req = f.req ? '<span class="req" aria-hidden="true">*</span><span class="sr-only"> (required for intake)</span>' : "";
+  var q = f.q ? '<p class="q" id="' + id + '_q">' + esc(f.q) + "</p>" : "";
+  var desc = f.q ? ' aria-describedby="' + id + '_q"' : "";
+  if (f.t === "multi") {
+    return '<fieldset class="field' + (f.wide ? " wide" : "") + '"><legend>' + esc(f.l) + req + "</legend>" + q + '<div class="checks">' +
+      f.o.map(function (o) { return '<label><input type="checkbox" data-multi="' + f.p + '" value="' + esc(o) + '"' + ((v || []).indexOf(o) > -1 ? " checked" : "") + "> " + esc(o) + "</label>"; }).join("") + "</div></fieldset>";
+  }
+  var input;
+  if (f.t === "textarea") input = '<textarea id="' + id + '" data-path="' + f.p + '" rows="' + (f.rows || 3) + '"' + desc + ">" + esc(v || "") + "</textarea>";
+  else if (f.t === "select") input = '<select id="' + id + '" data-path="' + f.p + '"' + desc + '><option value="">Choose…</option>' + f.o.map(function (o) { return "<option" + (o === v ? " selected" : "") + ">" + esc(o) + "</option>"; }).join("") + "</select>";
+  else input = '<input id="' + id + '" type="' + f.t + '" data-path="' + f.p + '" value="' + esc(v == null ? "" : v) + '"' + desc + (f.t === "number" ? ' min="0"' : "") + ">";
+  return '<div class="field' + (f.wide || f.t === "textarea" ? " wide" : "") + '"><label for="' + id + '">' + esc(f.l) + req + "</label>" + q + input + "</div>";
+}
+function contactsHTML(c) {
+  return '<h3 class="subhead">Stakeholders</h3><div class="field wide"><p class="q">Who signs off, who knows the content, who runs the LMS, who approves legal or brand? An <strong>executive sponsor</strong> is required.</p><div class="tablewrap"><table class="rows"><thead><tr><th>Role</th><th>Name</th><th>Title</th><th>Email</th><th>Phone</th><th><span class="sr-only">Remove</span></th></tr></thead><tbody>' +
+    c.contacts.map(function (x, i) {
+      return "<tr><td><select aria-label=\"Role\" data-list=\"contacts\" data-i=\"" + i + '" data-k="role">' + ROLES.map(function (r) { return "<option" + (r === x.role ? " selected" : "") + ">" + esc(r) + "</option>"; }).join("") + "</select></td>" +
+        ["name", "title", "email", "phone"].map(function (k) { return '<td><input type="' + (k === "email" ? "email" : "text") + '" aria-label="' + k + '" data-list="contacts" data-i="' + i + '" data-k="' + k + '" value="' + esc(x[k] || "") + '"></td>'; }).join("") +
+        '<td><button class="btn small danger" data-rm="contacts" data-i="' + i + '" aria-label="Remove contact ' + (i + 1) + '">✕</button></td></tr>';
+    }).join("") + '</tbody></table></div><div><button class="btn small" data-add="contacts">+ Add stakeholder</button></div></div>';
+}
+function deliverablesHTML(c) {
+  var h = '<div class="tip" style="margin-bottom:14px">Track every draft the client must review. A deliverable isn’t done until it’s <strong>Approved</strong> with a sign-off date and reviewer. That record protects you when scope changes.</div>';
+  h += '<div class="tablewrap"><table class="rows"><thead><tr><th>Deliverable</th><th>Type</th><th>Due</th><th>Status</th><th>Client reviewer</th><th>Signed off</th><th><span class="sr-only">Remove</span></th></tr></thead><tbody>';
+  h += c.deliverables.map(function (d, i) {
+    return '<tr><td><input type="text" aria-label="Deliverable name" data-list="deliverables" data-i="' + i + '" data-k="name" value="' + esc(d.name || "") + '"></td>' +
+      '<td><select aria-label="Type" data-list="deliverables" data-i="' + i + '" data-k="type">' + D_TYPES.map(function (t) { return "<option" + (t === d.type ? " selected" : "") + ">" + t + "</option>"; }).join("") + "</select></td>" +
+      '<td><input type="date" aria-label="Due date" data-list="deliverables" data-i="' + i + '" data-k="due" value="' + esc(d.due || "") + '"></td>' +
+      '<td><select aria-label="Status" data-list="deliverables" data-i="' + i + '" data-k="status">' + D_STATUS.map(function (t) { return "<option" + (t === d.status ? " selected" : "") + ">" + t + "</option>"; }).join("") + "</select></td>" +
+      '<td><input type="text" aria-label="Reviewer" data-list="deliverables" data-i="' + i + '" data-k="reviewer" value="' + esc(d.reviewer || "") + '"></td>' +
+      '<td><input type="date" aria-label="Sign-off date" data-list="deliverables" data-i="' + i + '" data-k="signoff" value="' + esc(d.signoff || "") + '"></td>' +
+      '<td><button class="btn small danger" data-rm="deliverables" data-i="' + i + '" aria-label="Remove deliverable ' + esc(d.name || i + 1) + '">✕</button></td></tr>';
+  }).join("") || '<tr><td colspan="7" class="muted">No deliverables yet.</td></tr>';
+  h += '</tbody></table></div><div class="actions" style="margin-top:10px"><button class="btn small" data-add="deliverables">+ Add deliverable</button>' +
+    (c.deliverables.length ? "" : '<button class="btn small primary" data-template>Use standard ADDIE deliverable list</button>') + "</div>";
+  return h;
+}
+function logHTML(c) {
+  var h = '<div class="form"><div class="field"><label for="logDate">Date</label><input type="date" id="logDate" value="' + today() + '"></div><div class="field wide"><label for="logText">Note</label><textarea id="logText" rows="3" placeholder="Call notes, decisions, scope changes, who said what…"></textarea></div></div><div class="actions" style="margin:10px 0 18px"><button class="btn small primary" data-logadd>Add to log</button></div>';
+  var items = c.log.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+  h += items.map(function (l) { var i = c.log.indexOf(l); return '<div class="logitem"><div class="d">' + esc(fmt(l.date)) + ' <button class="linkbtn small noprint" data-logrm="' + i + '" style="margin-left:8px;font-weight:600">remove</button></div>' + esc(l.text).replace(/\n/g, "<br>") + "</div>"; }).join("") || '<p class="muted">No entries yet.</p>';
+  return h;
+}
+
+/* ---------- Discovery guide ---------- */
+function guideHTML() {
+  var h = '<div class="panel guide"><div class="headrow"><h2>Discovery call guide</h2><button class="btn small noprint" data-act="print">Print guide</button></div><p class="muted">Use these questions on kickoff and discovery calls. Every question maps to a field in the client record, so notes go straight into the tracker. Required items are marked <span class="req">*</span>.</p>';
+  SECTIONS.forEach(function (s, i) {
+    if (!s.fields) return;
+    h += "<section><h3>" + (i + 1) + ". " + esc(s.title) + '</h3><p class="gtip">' + esc(s.tip || "") + "</p><ol>";
+    s.fields.forEach(function (f) { if (f.p) h += "<li><strong>" + esc(f.l) + (f.req ? ' <span class="req">*</span>' : "") + "</strong>" + (f.q ? ": " + esc(f.q) : "") + "</li>"; });
+    if (s.contacts) h += "<li><strong>Stakeholders <span class=\"req\">*</span></strong>: Who is the executive sponsor? Who are the SMEs, LMS admin, legal/compliance and brand approvers? How fast can each review?</li>";
+    h += "</ol></section>";
+  });
+  h += '<section><h3>Close every call with</h3><ol><li>Recap decisions and open questions out loud.</li><li>Agree on one next step, an owner and a date (it goes in <em>Status</em>).</li><li>Confirm who reviews each deliverable and how long reviews take.</li></ol></section></div>';
+  return h + footHTML();
+}
+
+/* ---------- Events ---------- */
+document.querySelector(".tabs").addEventListener("click", function (e) {
+  var b = e.target.closest("[data-tab]"); if (!b) return;
+  view.tab = b.dataset.tab; view.client = null; render(true);
+});
+document.addEventListener("click", function (e) {
+  var t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.act) return act(t.dataset.act);
+  if (t.dataset.open) { view.client = t.dataset.open; view.section = t.dataset.sec || "client"; return render(true); }
+  if (t.hasAttribute("data-back")) { view.client = null; view.tab = "clients"; return render(true); }
+  if (t.dataset.sort) { view.sort = view.sort.k === t.dataset.sort ? { k: t.dataset.sort, d: -view.sort.d } : { k: t.dataset.sort, d: 1 }; return render(); }
+  var c = view.client && byId(view.client);
+  if (!c) return;
+  if (t.dataset.sec) { view.section = t.dataset.sec; render(); document.getElementById("secTitle").focus && document.getElementById("secTitle").setAttribute("tabindex", "-1"); document.getElementById("secTitle").focus(); return; }
+  if (t.dataset.add === "contacts") { c.contacts.push({ role: "Subject-matter expert", name: "", title: "", email: "", phone: "" }); save(); return render(); }
+  if (t.dataset.add === "deliverables") { c.deliverables.push({ id: uid(), name: "", type: "Document", due: "", status: "Not started", reviewer: "", signoff: "" }); save(); return render(); }
+  if (t.dataset.rm) { var list = c[t.dataset.rm], item = list[+t.dataset.i]; if (confirm("Remove “" + ((item && item.name) || "this row") + "”?")) { list.splice(+t.dataset.i, 1); save(); render(); } return; }
+  if (t.hasAttribute("data-template")) { c.deliverables = TEMPLATE.map(function (x) { return { id: uid(), name: x[0], type: x[1], due: "", status: "Not started", reviewer: "", signoff: "" }; }); save(); toast("Standard deliverables added. Set due dates next."); return render(); }
+  if (t.hasAttribute("data-logadd")) { var txt = document.getElementById("logText").value.trim(); if (!txt) return toast("Write a note first."); c.log.push({ date: document.getElementById("logDate").value || today(), text: txt }); save(); toast("Added to log."); return render(); }
+  if (t.dataset.logrm) { if (confirm("Remove this log entry?")) { c.log.splice(+t.dataset.logrm, 1); save(); render(); } return; }
+  if (t.dataset.del) { if (confirm("Delete " + (c.name || "this client") + " and all its notes? This can’t be undone (unless you have a backup).")) { db.clients = db.clients.filter(function (x) { return x.id !== c.id; }); save(); view.client = null; view.tab = "clients"; toast("Client deleted."); render(true); } }
+});
+function onEdit(e) {
+  var el = e.target;
+  if (el.id === "q") { view.q = el.value; var pos = el.selectionStart; render(); var q = document.getElementById("q"); q.focus(); q.setSelectionRange(pos, pos); return; }
+  if (el.id === "dstat") { view.dstat = el.value; return render(); }
+  var c = view.client && byId(view.client); if (!c) return;
+  if (el.dataset.path) setP(c, el.dataset.path, el.type === "number" ? (el.value === "" ? "" : Number(el.value)) : el.value);
+  else if (el.dataset.multi) { var arr = getP(c, el.dataset.multi) || []; if (el.checked) { if (arr.indexOf(el.value) < 0) arr.push(el.value); } else arr = arr.filter(function (x) { return x !== el.value; }); setP(c, el.dataset.multi, arr); }
+  else if (el.dataset.list) { var row = c[el.dataset.list][+el.dataset.i]; if (row) row[el.dataset.k] = el.value; if (el.dataset.k === "status" && el.value === "Approved" && !row.signoff) { row.signoff = today(); save(); return render(); } }
+  else return;
+  save();
+  refreshBadges(c, el);
+}
+app.addEventListener("input", function (e) { if (e.target.tagName !== "SELECT" && e.target.type !== "checkbox" && e.target.type !== "date") onEdit(e); });
+app.addEventListener("change", function (e) { if (e.target.tagName === "SELECT" || e.target.type === "checkbox" || e.target.type === "date") onEdit(e); });
+function refreshBadges(c, el) {
+  SECTIONS.forEach(function (s) {
+    var b = document.querySelector('[data-badge="' + s.id + '"]'); if (!b || !s.fields) return;
+    var sp = pct(c, s.id); b.textContent = sp + "%"; b.classList.toggle("done", sp === 100);
+  });
+  if (el.dataset.path === "name") { var h2 = document.getElementById("dName"); if (h2) h2.textContent = c.name || "New client"; }
+  if (el.dataset.path === "project.title") { var pt = document.getElementById("dProj"); if (pt) pt.textContent = c.project.title || "Project not named yet"; }
+  if (el.dataset.path === "status.phase" || el.dataset.path === "status.health") {
+    var active = el.id; render(); var a = document.getElementById(active); if (a) a.focus();
+    return;
+  }
+  var p = pct(c), m = document.querySelector(".dhead .meter > div"), s = document.querySelector(".dhead .small strong");
+  if (m) m.style.width = p + "%"; if (s) s.textContent = "Intake " + p + "% complete";
+}
+
+/* ---------- Actions ---------- */
+function act(a) {
+  if (a === "new") { var c = blankClient(); db.clients.push(c); save(); view.client = c.id; view.section = "client"; render(true); var n = document.getElementById("f_name"); if (n) n.focus(); return; }
+  if (a === "examples") {
+    if (db.clients.length && !confirm("Add the 7 fictional example clients to what’s already here?")) return;
+    sampleClients().forEach(function (c) { db.clients.push(normalize(c)); }); save(); view.client = null; view.tab = "dashboard"; toast("7 example clients loaded."); return render(true);
+  }
+  if (a === "clear") { if (!db.clients.length) return toast("Nothing to clear."); if (!confirm("Delete ALL clients from this browser? Make a Backup first if you want to keep them.")) return; db.clients = []; save(); view.client = null; view.tab = "dashboard"; toast("All clients cleared."); return render(true); }
+  if (a === "print") return window.print();
+  if (a === "backup") { download(new Blob([JSON.stringify(db, null, 2)], { type: "application/json" }), "client-tracker-backup-" + today() + ".json"); return toast("Backup downloaded."); }
+  if (a === "restore") return document.getElementById("restoreFile").click();
+  if (!db.clients.length) return toast("Add or load clients first.");
+  if (a === "csv") { var rows = clientRows(); download(new Blob(["﻿" + rows.map(function (r) { return r.map(csvCell).join(","); }).join("\r\n")], { type: "text/csv;charset=utf-8" }), "client-tracker-" + today() + ".csv"); return toast("CSV downloaded (one row per client)."); }
+  if (a === "xlsx") { download(buildXlsx(), "client-tracker-" + today() + ".xlsx"); return toast("Excel workbook downloaded (5 tabs)."); }
+}
+document.getElementById("restoreFile").addEventListener("change", function (e) {
+  var f = e.target.files[0]; if (!f) return;
+  var r = new FileReader();
+  r.onload = function () {
+    try {
+      var d = JSON.parse(r.result);
+      if (!d || !Array.isArray(d.clients)) throw new Error("not a tracker backup");
+      if (!confirm("Replace the current " + db.clients.length + " client(s) with the " + d.clients.length + " in this backup?")) return;
+      db = { clients: d.clients.filter(function (c) { return c && typeof c === "object"; }).map(normalize) }; save(); view.client = null; view.tab = "dashboard"; render(true); toast("Backup restored.");
+    } catch (err) { toast("That file isn’t a tracker backup."); }
+    e.target.value = "";
+  };
+  r.readAsText(f);
+});
+function download(blob, name) { var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+function csvCell(v) { v = v == null ? "" : String(v); return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+
+/* ---------- Export: rows ---------- */
+function list(v) { return Array.isArray(v) ? v.join("; ") : v || ""; }
+function clientRows() {
+  var head = ["Client", "Industry", "Employees", "Locations", "Time zone", "Project", "Type", "Priority", "Modality", "Audience", "Learners", "Languages", "Compliance", "LMS / platform", "Standard", "SSO", "Accessibility", "Budget", "Start", "Launch", "Phase", "Health", "Owner", "Next step", "Next due", "Last contact", "Risks / blockers", "Executive sponsor", "Intake %"];
+  return [head].concat(db.clients.map(function (c) {
+    var sp = c.contacts.filter(function (x) { return x.role === "Executive sponsor"; })[0];
+    var P = c.project, S = c.status;
+    return [c.name, c.industry, c.size, c.hq, c.timezone, P.title, P.type, P.priority, list(P.modality), P.audience, P.learners === "" ? "" : P.learners, P.languages, list(P.compliance), P.lms, P.standard, P.sso, P.accessibility, P.budget, P.start, P.launch, S.phase, S.health, S.owner, S.next, S.nextDue, S.lastContact, S.risk, sp ? sp.name + (sp.title ? " (" + sp.title + ")" : "") : "", pct(c)];
+  }));
+}
+function buildXlsx() {
+  var sheets = [
+    { name: "Clients", rows: clientRows(), w: [26, 20, 10, 20, 10, 34, 26, 9, 30, 40, 9, 14, 30, 22, 11, 7, 13, 11, 11, 11, 14, 10, 16, 40, 11, 11, 30, 26, 8] },
+    { name: "Stakeholders", rows: [["Client", "Role", "Name", "Title", "Email", "Phone"]].concat([].concat.apply([], db.clients.map(function (c) { return c.contacts.map(function (x) { return [c.name, x.role, x.name, x.title, x.email, x.phone]; }); }))), w: [26, 26, 22, 28, 30, 16] },
+    { name: "Needs Analysis", rows: [["Client", "Business problem", "Current performance", "Desired performance", "Gap causes", "Learner analysis", "Prior training", "Learning objectives", "L1 Reaction", "L2 Learning", "L3 Behavior", "L4 Results", "Constraints & risks", "Existing assets"]].concat(db.clients.map(function (c) { var N = c.needs; return [c.name, N.problem, N.current, N.desired, list(N.causes), N.learners, N.prior, N.objectives, N.l1, N.l2, N.l3, N.l4, N.constraints, N.assets]; })), w: [26, 45, 45, 45, 30, 40, 35, 50, 28, 28, 34, 30, 35, 30] },
+    { name: "Deliverables", rows: [["Client", "Deliverable", "Type", "Due", "Status", "Reviewer", "Signed off", "Overdue?"]].concat(allDeliverables().map(function (x) { var n = daysUntil(x.d.due); return [x.c.name, x.d.name, x.d.type, x.d.due, x.d.status, x.d.reviewer, x.d.signoff, x.d.status !== "Approved" && n !== null && n < 0 ? "Yes (" + (-n) + " days)" : ""]; })), w: [26, 36, 12, 11, 12, 24, 11, 14] },
+    { name: "Activity Log", rows: [["Client", "Date", "Note"]].concat([].concat.apply([], db.clients.map(function (c) { return c.log.map(function (l) { return [c.name, l.date, l.text]; }); }))), w: [26, 11, 90] }
+  ];
+  return zipFiles(xlsxParts(sheets));
+}
+
+/* ---------- Minimal XLSX writer (Office Open XML in an uncompressed ZIP) ---------- */
+function xe(s) { return String(s == null ? "" : s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function colName(n) { var r = ""; n++; while (n > 0) { var m = (n - 1) % 26; r = String.fromCharCode(65 + m) + r; n = Math.floor((n - 1) / 26); } return r; }
+function xlsxParts(sheets) {
+  var X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  var NS = "http://schemas.openxmlformats.org/", files = [];
+  function add(n, s) { files.push({ name: n, data: new TextEncoder().encode(s) }); }
+  add("[Content_Types].xml", X + '<Types xmlns="' + NS + 'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+    sheets.map(function (s, i) { return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'; }).join("") + "</Types>");
+  add("_rels/.rels", X + '<Relationships xmlns="' + NS + 'package/2006/relationships"><Relationship Id="rId1" Type="' + NS + 'officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>');
+  add("xl/workbook.xml", X + '<workbook xmlns="' + NS + 'spreadsheetml/2006/main" xmlns:r="' + NS + 'officeDocument/2006/relationships"><sheets>' +
+    sheets.map(function (s, i) { return '<sheet name="' + xe(s.name) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>'; }).join("") + "</sheets><definedNames>" +
+    sheets.map(function (s, i) { return '<definedName name="_xlnm._FilterDatabase" localSheetId="' + i + '" hidden="1">\'' + xe(s.name) + "'!$A$1:$" + colName(s.rows[0].length - 1) + "$" + Math.max(2, s.rows.length) + "</definedName>"; }).join("") + "</definedNames></workbook>");
+  add("xl/_rels/workbook.xml.rels", X + '<Relationships xmlns="' + NS + 'package/2006/relationships">' +
+    sheets.map(function (s, i) { return '<Relationship Id="rId' + (i + 1) + '" Type="' + NS + 'officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>'; }).join("") +
+    '<Relationship Id="rId' + (sheets.length + 1) + '" Type="' + NS + 'officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
+  add("xl/styles.xml", X + '<styleSheet xmlns="' + NS + 'spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF13233A"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>');
+  sheets.forEach(function (s, i) {
+    var rows = s.rows.map(function (row, ri) {
+      return '<row r="' + (ri + 1) + '">' + row.map(function (v, ci) {
+        var ref = colName(ci) + (ri + 1), st = ri === 0 ? 1 : 2;
+        if (typeof v === "number" && isFinite(v)) return '<c r="' + ref + '" s="' + st + '"><v>' + v + "</v></c>";
+        return '<c r="' + ref + '" s="' + st + '" t="inlineStr"><is><t xml:space="preserve">' + xe(v) + "</t></is></c>";
+      }).join("") + "</row>";
+    }).join("");
+    var last = colName(s.rows[0].length - 1) + Math.max(2, s.rows.length);
+    add("xl/worksheets/sheet" + (i + 1) + ".xml", X + '<worksheet xmlns="' + NS + 'spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>' +
+      s.w.map(function (w, ci) { return '<col min="' + (ci + 1) + '" max="' + (ci + 1) + '" width="' + w + '" customWidth="1"/>'; }).join("") + "</cols><sheetData>" + rows + '</sheetData><autoFilter ref="A1:' + last + '"/></worksheet>');
+  });
+  return files;
+}
+var CRC_T = (function () { var t = new Uint32Array(256); for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { var c = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipFiles(files) {
+  var enc = new TextEncoder(), parts = [], central = [], offset = 0, now = new Date();
+  var dt = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xFFFF;
+  var dd = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+  files.forEach(function (f) {
+    var name = enc.encode(f.name), crc = crc32(f.data), size = f.data.length;
+    var lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+    lh.setUint16(10, dt, true); lh.setUint16(12, dd, true); lh.setUint32(14, crc, true); lh.setUint32(18, size, true); lh.setUint32(22, size, true);
+    lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+    parts.push(new Uint8Array(lh.buffer), name, f.data);
+    var ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+    ch.setUint16(12, dt, true); ch.setUint16(14, dd, true); ch.setUint32(16, crc, true); ch.setUint32(20, size, true); ch.setUint32(24, size, true);
+    ch.setUint16(28, name.length, true); ch.setUint16(30, 0, true); ch.setUint16(32, 0, true); ch.setUint16(34, 0, true); ch.setUint16(36, 0, true);
+    ch.setUint32(38, 0, true); ch.setUint32(42, offset, true);
+    central.push(new Uint8Array(ch.buffer), name);
+    offset += 30 + name.length + size;
+  });
+  var cdSize = central.reduce(function (a, b) { return a + b.length; }, 0);
+  var end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+  return new Blob(parts.concat(central, [new Uint8Array(end.buffer)]), { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+}
+
+/* ---------- Fictional example clients (dates stay relative to today) ---------- */
+function D(name, type, due, status, reviewer, signoff) { return { id: uid(), name: name, type: type, due: due, status: status, reviewer: reviewer || "", signoff: signoff || "" }; }
+function sampleClients() {
+  var me = "Matthew Grote";
+  return [
+    { name: "Riverbend Unified School District", industry: "Education (K–12)", size: "2,400 staff", hq: "18 schools, one county", timezone: "Eastern", website: "riverbend-usd.example",
+      contacts: [{ role: "Executive sponsor", name: "Dr. Alicia Moreno", title: "Assistant Superintendent", email: "amoreno@riverbend-usd.example" }, { role: "Subject-matter expert", name: "Kenji Watanabe", title: "Director of Technology", email: "kwatanabe@riverbend-usd.example" }, { role: "LMS / platform admin", name: "Tasha Greene", title: "PD Coordinator", email: "tgreene@riverbend-usd.example" }],
+      project: { title: "Staff Security Awareness: AI-Era Social Engineering", type: "Security awareness e-learning", priority: "High", modality: ["Self-paced e-learning", "Instructor-led (virtual)", "Job aids / posters"], audience: "All district staff: teachers, front office, administrators, food service and transportation.", learners: 2400, locations: "18 buildings; bus drivers have no desk", languages: "English, Spanish", compliance: ["FERPA", "State privacy / breach law", "Cyber insurance requirement"], lms: "Canvas (staff PD courses)", standard: "SCORM 1.2", sso: "Yes", accessibility: "WCAG 2.1 AA", brand: "District brand guide; friendly, non-fear tone.", budget: "$25–50K", start: rel(-40), launch: rel(45) },
+      needs: { problem: "Two staff members answered a lookalike-domain email asking for student rosters last spring. The district’s cyber insurer now requires annual awareness training.", current: "No recurring training. Baseline phishing simulation (September): 18% click rate, 4% report rate.", desired: "Staff verify unusual requests through a second channel and report suspicious messages. Target by June: under 8% click, over 30% report.", causes: ["Knowledge (don’t know)", "Environment (tools, process, time)"], learners: "Mixed tech comfort; teachers have about 20 minutes of PD time per week; drivers only on mobile.", prior: "A one-time video in 2023; staff called it “boring and generic.”", objectives: "Identify red flags in AI-generated messages\nVerify unusual requests using a trusted second channel\nReport suspected phishing using the Report Phish button", l1: "Post-course poll: 80% rate it relevant", l2: "Knowledge check pass rate ≥ 90%", l3: "Report rate in quarterly simulations", l4: "Zero student-data releases to impostors this year", constraints: "Union review of required PD minutes; launch must avoid state testing weeks.", assets: "Acceptable use policy; incident summary from spring" },
+      status: { phase: "Design", health: "On track", owner: me, next: "Storyboard review with district IT", nextDue: rel(3), lastContact: rel(-2), risk: "" },
+      deliverables: [D("Kickoff meeting notes", "Document", rel(-38), "Approved", "Dr. Alicia Moreno", rel(-37)), D("Needs analysis report", "Document", rel(-21), "Approved", "Dr. Alicia Moreno", rel(-18)), D("Design document", "Document", rel(-9), "Approved", "Kenji Watanabe", rel(-7)), D("Storyboard / script", "Storyboard", rel(3), "In review", "Kenji Watanabe"), D("Facilitator guide", "Document", rel(18), "In progress", "Tasha Greene"), D("Alpha build", "Build", rel(22), "Not started", "Kenji Watanabe"), D("LMS launch", "Launch", rel(45), "Not started", "Tasha Greene")],
+      log: [{ date: rel(-40), text: "Kickoff. Sponsor wants staff to stop trusting voices and emails at face value; insurer deadline drives the launch date." }, { date: rel(-2), text: "Sent storyboard v1. Kenji will review with the help desk team by Friday." }] },
+    { name: "Northgate Health System", industry: "Healthcare", size: "9,800 employees", hq: "4 hospitals, 22 clinics", timezone: "Eastern", website: "northgate-health.example",
+      contacts: [{ role: "Executive sponsor", name: "Raymond Ellis", title: "Chief Information Security Officer", email: "rellis@northgate-health.example" }, { role: "Subject-matter expert", name: "Priyanka Desai, RN", title: "Nursing Education Manager", email: "pdesai@northgate-health.example" }, { role: "Approver (legal / compliance)", name: "Monica Fields", title: "Privacy Officer", email: "mfields@northgate-health.example" }],
+      project: { title: "Clinician Phishing & Vishing Resilience Program", type: "Phishing / vishing simulation program", priority: "High", modality: ["Phishing / vishing simulation", "Microlearning / mobile", "Video / vignettes"], audience: "Clinicians, nurses and patient registration staff.", learners: 9800, locations: "24/7 shifts; shared workstations", languages: "English", compliance: ["HIPAA", "NIST CSF"], lms: "HealthStream", standard: "SCORM 2004", sso: "Yes", accessibility: "WCAG 2.1 AA", brand: "", budget: "$100–250K", start: rel(-20), launch: rel(75) },
+      needs: { problem: "A help-desk vishing call reset a nurse manager’s password last quarter, which led to EHR access. The board asked for a measurable program.", current: "Annual compliance module only. Simulation click rate 22%; vishing not measured.", desired: "Staff hang up and call back on known numbers; registration staff verify callers before releasing PHI.", causes: ["Knowledge (don’t know)", "Environment (tools, process, time)"], learners: "Very little time on shift; training must be 5 minutes or less, available on any shift.", prior: "Annual HIPAA module (45 min).", objectives: "Recognize pretexting tactics in phone calls\nVerify identity before resetting credentials or releasing PHI", l1: "", l2: "", l3: "Vishing simulation pass rate", l4: "", constraints: "Clinical SMEs unavailable during flu-season surge; union notification required for simulations.", assets: "" },
+      status: { phase: "Analysis", health: "At risk", owner: me, next: "Schedule clinical SME interviews with nursing education", nextDue: rel(-2), lastContact: rel(-9), risk: "SME availability during flu season" },
+      deliverables: [D("Kickoff meeting notes", "Document", rel(-19), "Approved", "Raymond Ellis", rel(-18)), D("Needs analysis report", "Document", rel(-1), "In progress", "Raymond Ellis"), D("Baseline simulation report", "Report", rel(6), "In review", "Monica Fields")],
+      log: [{ date: rel(-9), text: "Privacy Officer must approve any simulation that mentions patients. Added her as an approver." }] },
+    { name: "Summit Ridge Credit Union", industry: "Financial services", size: "650 employees", hq: "Denver, CO · 21 branches", timezone: "Mountain", website: "summitridge-cu.example",
+      contacts: [{ role: "Executive sponsor", name: "Grace Liu", title: "Chief Risk Officer", email: "gliu@summitridge-cu.example" }, { role: "Subject-matter expert", name: "Omar Haddad", title: "Fraud Operations Lead", email: "ohaddad@summitridge-cu.example" }, { role: "LMS / platform admin", name: "Beth Kowalski", title: "Learning Systems Admin", email: "bkowalski@summitridge-cu.example" }],
+      project: { title: "Annual Compliance Refresh + Member-Impersonation Vishing Module", type: "Role-based security training", priority: "Medium", modality: ["Self-paced e-learning", "Video / vignettes"], audience: "Branch tellers, call center and member services.", learners: 420, locations: "21 branches + call center", languages: "English, Spanish", compliance: ["GLBA", "PCI DSS", "State privacy / breach law"], lms: "Cornerstone OnDemand", standard: "xAPI", sso: "Yes", accessibility: "WCAG 2.2 AA", brand: "Credit union brand kit; member-first language.", budget: "$50–100K", start: rel(-60), launch: rel(28) },
+      needs: { problem: "Rise in AI voice-clone calls impersonating members to move funds; examiners noted outdated training.", current: "Two attempted fraudulent transfers stopped by chance this year; training last updated in 2023.", desired: "Staff follow callback verification on every high-risk request, with no exceptions.", causes: ["Knowledge (don’t know)", "Skills (can’t do yet)"], learners: "Tellers are confident on systems; less confident pushing back on upset callers.", prior: "Annual GLBA module.", objectives: "Apply the callback procedure to high-risk member requests\nUse de-escalation phrases when declining an unverified request", l1: "Relevance ≥ 4/5", l2: "Scenario assessment ≥ 85%", l3: "Callback compliance in QA call reviews", l4: "Member-impersonation losses year over year", constraints: "Examiner visit next quarter.", assets: "Callback procedure; fraud case notes (anonymized)" },
+      status: { phase: "Development", health: "On track", owner: me, next: "Deliver alpha build for SME review", nextDue: rel(6), lastContact: rel(-1), risk: "" },
+      deliverables: [D("Needs analysis report", "Document", rel(-45), "Approved", "Grace Liu", rel(-44)), D("Storyboard / script", "Storyboard", rel(-15), "Approved", "Omar Haddad", rel(-12)), D("Voice-over recording", "Build", rel(2), "In progress", "Omar Haddad"), D("Alpha build", "Build", rel(6), "In progress", "Omar Haddad"), D("Accessibility check (WCAG)", "Review", rel(14), "Not started", "Beth Kowalski"), D("LMS launch", "Launch", rel(28), "Not started", "Beth Kowalski")],
+      log: [{ date: rel(-1), text: "Omar approved scenario 3 changes; wants Spanish voice-over for the member calls." }] },
+    { name: "Atlas Freight Logistics", industry: "Transportation & logistics", size: "3,200 employees", hq: "Memphis, TN", timezone: "Central", website: "atlasfreight.example",
+      contacts: [{ role: "Project lead", name: "Daniel Price", title: "IT Security Manager", email: "dprice@atlasfreight.example" }],
+      project: { title: "Driver Mobile Security Microlearning", type: "Microlearning series", priority: "Medium", modality: ["Microlearning / mobile", "Video / vignettes"], audience: "Long-haul drivers and dispatch.", learners: 2600, locations: "On the road; phones only", languages: "English, Spanish", compliance: [], lms: "", standard: "None / unknown", sso: "Unknown", accessibility: "Other / unknown", brand: "", budget: "Not shared", start: "", launch: "" },
+      needs: { problem: "Drivers are receiving smishing texts about fake load payments and tolls.", current: "", desired: "", causes: [], learners: "", prior: "", objectives: "", l1: "", l2: "", l3: "", l4: "", constraints: "", assets: "" },
+      status: { phase: "Intake", health: "On track", owner: me, next: "Discovery call #2: confirm sponsor, LMS and device policy", nextDue: rel(5), lastContact: rel(-4), risk: "" },
+      deliverables: [], log: [{ date: rel(-4), text: "Intro call with Daniel. No LMS yet; they may deliver by text link. Need an executive sponsor." }] },
+    { name: "Cobalt Defense Systems", industry: "Defense / government contractor", size: "1,100 employees", hq: "Huntsville, AL", timezone: "Central", website: "cobalt-defense.example",
+      contacts: [{ role: "Executive sponsor", name: "Col. (Ret.) James Whitaker", title: "VP, Security & Compliance", email: "jwhitaker@cobalt-defense.example" }, { role: "Subject-matter expert", name: "Sara Lindqvist", title: "CMMC Program Manager", email: "slindqvist@cobalt-defense.example" }, { role: "Approver (legal / compliance)", name: "Andre Baptiste", title: "Contracts Counsel", email: "abaptiste@cobalt-defense.example" }],
+      project: { title: "CMMC Level 2 Awareness Curriculum", type: "Curriculum / academy", priority: "High", modality: ["Self-paced e-learning", "Instructor-led (virtual)", "Job aids / posters"], audience: "All employees with access to CUI; engineers and program managers first.", learners: 850, locations: "2 sites + remote", languages: "English", compliance: ["CMMC", "NIST 800-171"], lms: "Docebo", standard: "SCORM 2004", sso: "Yes", accessibility: "Section 508", brand: "Plain, professional; no classified examples.", budget: "$100–250K", start: rel(-120), launch: rel(10) },
+      needs: { problem: "CMMC Level 2 assessment scheduled; awareness and insider-threat training controls are not yet evidenced.", current: "Generic annual awareness training; no CUI-specific content.", desired: "Staff mark, store and share CUI correctly and report suspected incidents within required time frames.", causes: ["Knowledge (don’t know)", "Skills (can’t do yet)"], learners: "Highly technical; skeptical of “checkbox” training.", prior: "Vendor awareness library.", objectives: "Identify CUI and apply marking rules\nReport suspected incidents through the correct channel\nRecognize insider-threat indicators", l1: "Post-session survey", l2: "Assessment ≥ 80% (evidence for assessor)", l3: "Spot-check of CUI marking in document reviews", l4: "Assessment findings on awareness controls", constraints: "Legal review of every scenario; no real program names.", assets: "System security plan excerpts; policies" },
+      status: { phase: "Implementation", health: "At risk", owner: me, next: "Get legal approval on modules 3–4 before pilot", nextDue: rel(1), lastContact: rel(-3), risk: "Legal review backlog could slip launch" },
+      deliverables: [D("Design document", "Document", rel(-80), "Approved", "Sara Lindqvist", rel(-78)), D("Modules 1–2 build", "Build", rel(-20), "Approved", "Sara Lindqvist", rel(-15)), D("Modules 3–4 legal review", "Review", rel(-3), "In review", "Andre Baptiste"), D("Pilot cohort session", "Session", rel(4), "Not started", "Sara Lindqvist"), D("LMS launch", "Launch", rel(10), "Not started", "Sara Lindqvist")],
+      log: [{ date: rel(-3), text: "Escalated legal review delay to Col. Whitaker; he’ll ask counsel to prioritize." }] },
+    { name: "Brightline Retail Group", industry: "Retail", size: "14,000 employees", hq: "Columbus, OH · 310 stores", timezone: "Eastern", website: "brightline-retail.example",
+      contacts: [{ role: "Executive sponsor", name: "Natalie Brooks", title: "VP, Store Operations", email: "nbrooks@brightline-retail.example" }, { role: "Subject-matter expert", name: "Luis Ortega", title: "PCI Compliance Lead", email: "lortega@brightline-retail.example" }, { role: "Communications / brand", name: "Hannah Cole", title: "Internal Comms Manager", email: "hcole@brightline-retail.example" }],
+      project: { title: "Store Associate Card-Security Vignettes", type: "Video / vignette series", priority: "Medium", modality: ["Video / vignettes", "Microlearning / mobile", "Job aids / posters"], audience: "Store associates and shift leads.", learners: 11500, locations: "310 stores; high turnover", languages: "English, Spanish", compliance: ["PCI DSS"], lms: "Workday Learning", standard: "SCORM 1.2", sso: "Yes", accessibility: "WCAG 2.1 AA", brand: "Brightline brand voice; upbeat.", budget: "$50–100K", start: rel(-150), launch: rel(-30) },
+      needs: { problem: "Card-skimmer tampering and fake “corporate IT” calls to stores.", current: "Skimmer checks done inconsistently (store audits: 61% compliant).", desired: "Shift leads inspect terminals every shift and verify any caller claiming to be IT.", causes: ["Knowledge (don’t know)", "Motivation (don’t see why)"], learners: "Young, mobile-first, high turnover; 3–4 minutes per lesson max.", prior: "Policy acknowledgment only.", objectives: "Inspect a payment terminal for tampering\nVerify a caller claiming to be corporate IT", l1: "Thumbs-up rating ≥ 85%", l2: "Embedded quiz ≥ 90%", l3: "Terminal-inspection compliance in store audits", l4: "Skimming incidents per quarter", constraints: "", assets: "Store audit data" },
+      status: { phase: "Evaluation", health: "On track", owner: me, next: "Compile 30-day audit data for Level 3 report", nextDue: rel(9), lastContact: rel(-6), risk: "" },
+      deliverables: [D("Vignette series (6 videos)", "Build", rel(-40), "Approved", "Natalie Brooks", rel(-38)), D("LMS launch", "Launch", rel(-30), "Approved", "Hannah Cole", rel(-30)), D("Evaluation report (Kirkpatrick L1–L3)", "Report", rel(12), "In progress", "Natalie Brooks")],
+      log: [{ date: rel(-6), text: "Early audit sample: inspection compliance up from 61% to 84% in pilot region." }] },
+    { name: "Meridian County Government", industry: "Public sector / government", size: "2,100 employees", hq: "County seat + 12 departments", timezone: "Eastern", website: "meridiancounty.example",
+      contacts: [{ role: "Executive sponsor", name: "Victor Nguyen", title: "County Administrator", email: "vnguyen@meridiancounty.example" }, { role: "Subject-matter expert", name: "Erin Walsh", title: "IT Director", email: "ewalsh@meridiancounty.example" }],
+      project: { title: "Executive Ransomware Tabletop Program", type: "Tabletop exercise program", priority: "Low", modality: ["Tabletop exercise", "Instructor-led (in person)"], audience: "Department heads, commissioners, IT, communications and legal.", learners: 35, locations: "County administration building", languages: "English", compliance: ["NIST CSF", "CJIS", "State privacy / breach law"], lms: "Not needed (live sessions)", standard: "None / unknown", sso: "No", accessibility: "Other / unknown", brand: "", budget: "$25–50K", start: "", launch: rel(120) },
+      needs: { problem: "A neighboring county’s ransomware attack shut down services for weeks; leadership has never rehearsed a response.", current: "Incident response plan exists but has never been exercised.", desired: "Leaders know their roles, decision points and communication steps in the first 72 hours.", causes: ["Skills (can’t do yet)", "Environment (tools, process, time)"], learners: "", prior: "None.", objectives: "Execute the first-72-hours decision path in the IR plan\nCoordinate public communications during an outage", l1: "", l2: "", l3: "After-action items closed within 90 days", l4: "", constraints: "Budget approval waits for the new fiscal year.", assets: "Incident response plan" },
+      status: { phase: "On hold", health: "Blocked", owner: me, next: "Check in after the board’s budget vote", nextDue: rel(30), lastContact: rel(-21), risk: "Budget not approved" },
+      deliverables: [D("Proposal & scope", "Document", rel(-25), "Approved", "Victor Nguyen", rel(-21))],
+      log: [{ date: rel(-21), text: "Scope approved, but funding is on hold until the new fiscal year." }] }
+  ];
+}
+
+render();
+})();
+</script>
+</body>
+</html>
